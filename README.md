@@ -1,5 +1,7 @@
 # Private AI Lab
 
+🇫🇷 [Version française](README.fr.md)
+
 A self-hosted, private AI lab built step by step while learning DevOps and cybersecurity.
 
 **Goal:** run AI models on infrastructure I control — no data leaves the server — and document every step as proof of work.
