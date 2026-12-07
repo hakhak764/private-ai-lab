@@ -6,7 +6,7 @@ A self-hosted, private AI lab built step by step while learning DevOps and cyber
 
 ## Roadmap
 - [x] Phase 1 — Local workstation: WSL2 + Ubuntu, Git, SSH keys
-- [ ] Phase 1 — First local LLM with Ollama
+- [x] Phase 1 — First local LLM with Ollama
 - [ ] Phase 2 — Cloud server (DigitalOcean) + hardening (SSH, firewall, fail2ban)
 - [ ] Phase 3 — Private AI API behind a reverse proxy with TLS + auth
 - [ ] Phase 4 — Monitoring, backups, and a client-ready demo
