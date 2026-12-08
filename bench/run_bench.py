@@ -39,7 +39,7 @@ def main(path):
     tp, fn = Counter(), Counter()
     fp = 0
     pii_sent = leaked = clean_sent = false_alarm = 0
-    misses = []
+    misses, fps = [], []
     for line in lines:
         text, gold = parse(line)
         pred = [(TYPE_MAP.get(e.type, e.type), e.start, e.end) for e in detect(text, USE_LLM) if e.type != "UNVERIFIED"]
@@ -52,6 +52,7 @@ def main(path):
             else:
                 tp[gt] += 1; hit_pred.add(j)
         fp += len(pred) - len(hit_pred)
+        fps.extend(f"{pt:5} extra : {text[ps:pe]}" for i, (pt, ps, pe) in enumerate(pred) if i not in hit_pred)
         if gold:
             pii_sent += 1
             leaked += not pred
@@ -72,7 +73,8 @@ def main(path):
     print(f"LEAK RATE: {leaked}/{pii_sent} PII sentences had NOTHING detected = {leaked / pii_sent:.0%}")
     print(f"False alarms on clean sentences: {false_alarm}/{clean_sent}")
     if "-v" in sys.argv:
-        print("\n" + "\n".join(misses))
+        print("\n--- missed ---\n" + "\n".join(misses))
+        print("\n--- extra spans (false positives) ---\n" + "\n".join(fps))
 
 
 if __name__ == "__main__":

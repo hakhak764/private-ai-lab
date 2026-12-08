@@ -1,0 +1,168 @@
+# HELD-OUT test set v3 — written AFTER freezing detector v0.4 (see FROZEN_v0.4.sha256). Never used for tuning.
+# 100% synthetic. New trap words never mentioned in prompts, lexicons or earlier sets.
+# --- SAUDI ---
+ابغى أحدّث رقم جوال الوالدة [PER:منيرة السبيعي] إلى [PHONE:0541 236 887]
+[PER:عبدالإله] يقول الطلب وصل ناقص، تواصلوا معه على [PHONE:+966 50 774 2290]
+السجل للعميل [PER:سطام الرويلي] رقم الهوية [NATID:1123456780]
+التوصيل لـ [LOC:حي الصحافة] شمال الرياض، المستلم [PER:غدير]
+الإقامة رقم [NATID:2312345678] تخص السائق [PER:Ramesh Kumar]
+حوّلوا التعويض على [IBAN:SA44 2000 0001 2345 6789 1234] باسم [PER:هتان الجهني]
+[PER:أبو مشاري] متصل يسأل عن الفاتورة الأخيرة
+طلب جديد من [PER:وجدان العنزي]، العنوان [LOC:جدة، حي الروضة، شارع التحلية]
+customer [PER:Bandar Alshehri] wants the invoice on [EMAIL:bandar.s@najdtrading.sa]
+el mandoob [PER:Abu Turki] wasal [LOC:Al Olaya] bas ma l2a ahad
+plz call [PER:Reem Al Otaibi] back on [PHONE:0566 102 938] after 4
+الموظفة [PER:لجين الغامدي] رفعت شكوى بخصوص الراتب
+# --- UAE ---
+[PER:Maitha Al Ketbi] requested a card replacement, mobile [PHONE:+971 55 883 1027]
+Emirates ID [NATID:784-1992-7654321-3] belongs to [PER:Obaid Al Mazrouei]
+deliver to [LOC:Marina Gate 2, Dubai Marina], ask for [PER:Sneha]
+الطلب لـ [PER:حمدان الظاهري] في [LOC:العين، منطقة الجيمي]
+[PER:Ahmad bin Sulayem] asked to move the meeting to [LOC:Dubai Hills Mall]
+refund to [IBAN:AE12 0350 0000 0098 7654 321] holder [PER:Fatema Lootah]
+[PER:أم سيف] تبي تعرف متى يوصل الطرد، رقمها [PHONE:0507 330 412]
+ya [PER:Hamdan] el driver wain? ana fi [LOC:Khalifa City A] min sa3a
+please add [PER:Mr. Varun Mehta] ([EMAIL:varun.mehta@desertlogix.ae]) to the thread
+الموظف [PER:راشد بن حميد] في إجازة، راجعوا البديل
+# --- QATAR / KUWAIT / BAHRAIN / OMAN ---
+[PER:جاسم الكواري] من [LOC:الريان] يبي يجدد العقد، رقمه [PHONE:+974 5512 3398]
+el customer [PER:Dalal] fi [LOC:Salmiya] tabi exchange, raqmha [PHONE:+965 9988 7712]
+[PER:Hussain Al Aradi] from [LOC:Muharraq] says the router is down, call [PHONE:+973 3612 4455]
+العميلة [PER:شيخة البلوشية] من [LOC:صلالة] تسأل عن الاسترجاع
+ship to [LOC:West Bay, Tower 7, Doha], recipient [PER:Ghanim]
+[PER:أبو عبدالرحمن] يقول حوّلوا على حسابه في بنك الكويت الوطني
+# --- EGYPT ---
+مدام [PER:نيرة] بتشتكي إن الشحنة اتأخرت، رقمها [PHONE:01147 221 903]
+الرقم القومي للعميل [PER:إسلام فوزي] هو [NATID:29512240103344]
+ابعتوا الطلب على [LOC:المعادي، شارع 9] لـ [PER:أستاذ رأفت]
+[PER:Hagar] 3ayza teghayar el address le [LOC:Sheikh Zayed City]
+ya [PER:Bassant] el refund nezel 3ala el card [CARD:378282246310005]
+el delivery le [PER:Abdelrahman Saeed] fi [LOC:Dokki] ba3d el maghreb
+تواصل مع [PER:عم صابر] على [PHONE:+20 128 445 9012] بخصوص المخزن
+[PER:Dr. Hany Rizk] will review the file, email [EMAIL:hany.rizk@clinicnile.com.eg]
+حساب التحويل [IBAN:EG80 0002 0001 5678 9012 3456 7890 1] باسم [PER:مروة عبدالفتاح]
+[PER:تامر] و [PER:شيرين] عايزين ميعاد في [LOC:فرع مصر الجديدة]
+العنوان [LOC:عمارة 12، الحي العاشر، مدينة نصر] والمستلم [PER:محمد عادل]
+please escalate the ticket of [PER:Ms. Engy Wahba], she called 3 times
+# --- LEVANT ---
+بدي أعرف شو صار بطلبي، أنا [PER:نادين سركيس] من [LOC:جونية]
+[PER:Elie] bado ysalle7 l internet bi [LOC:Achrafieh], ra2mo [PHONE:+961 71 223 455]
+الشحنة رايحة على [LOC:جبل عمّان، الدوار الثالث] باسم [PER:عمر الطراونة]
+[PER:Rakan Obeidat] from [LOC:Irbid] needs a callback on [PHONE:+962 78 556 1234]
+خيّي [PER:مجد] بعتلك الإيميل على [EMAIL:majd.h@levantsoft.jo]
+[PER:Tala] w [PER:Karma] 7ajzin table bi [LOC:Mar Mikhael] l sa3a 9
+الزبونة [PER:رشا الحلبي] من [LOC:حمص] بتسأل عن الضمان
+# --- IRAQ ---
+[PER:مصطفى الكعبي] من [LOC:البصرة] يريد يغيّر الرقم إلى [PHONE:+964 770 123 4567]
+el customer [PER:Zainab] fi [LOC:Erbil] tered refund
+# --- MOROCCO ---
+[PER:Ayoub Lahlou] bgha yfaddi l facture, numero dyalo [PHONE:0661 778 902]
+الكليانة [PER:سكينة] ساكنة في [LOC:حي الرياض، الرباط]
+Merci de rappeler [PER:M. Driss Alaoui] au [PHONE:+212 6 70 11 22 33]
+envoyer le colis à [LOC:Gueliz, Marrakech] au nom de [PER:Imane Berrada]
+[PER:Zakaria] galiya l3onwan jdid [LOC:Hay Hassani, Casablanca]
+virement [IBAN:MA64 0228 1000 0123 4567 8901 2345] pour [PER:Soukaina El Fassi]
+# --- ALGERIA ---
+[PER:Amine Belkacem] habite à [LOC:Bab Ezzouar, Alger], tél [PHONE:+213 661 23 45 67]
+الزبون [PER:رضا بوزيد] من [LOC:وهران] حاب يبدل المنتوج
+[PER:Lynda] dit que le livreur n'est pas passé à [LOC:Tizi Ouzou]
+# --- TUNISIA / LIBYA ---
+[PER:Malek Zribi] t7eb tbadel el rendez-vous, numrou [PHONE:23 908 117]
+الحريفة [PER:نسرين الفرجاني] تسكن في [LOC:منزه 7] وتحب ترجع البضاعة
+CIN [NATID:07456123] mta3 [PER:Achref] w el compte [IBAN:TN59 1100 4005 6789 0123 4567]
+Contactez [PER:Mme Sirine Ayadi] au [PHONE:+216 52 667 890] avant midi
+[PER:عبدالسلام المصراتي] من [LOC:طرابلس] يبي يأكد الطلبية على [PHONE:+218 91 234 5678]
+# --- ENGLISH / FRENCH CORPORATE ---
+Hi, this is [PER:Laura Bennett] from procurement — please send the quote to [EMAIL:l.bennett@meridianfoods.co.uk]
+Patient [PER:Youssef Haddad], DOB 12/03/1985, referred by [PER:Dr. Salma Nasser]
+Bonjour, je suis [PER:Thomas Girard], mon adresse a changé : [LOC:12 avenue Victor Hugo, Lyon]
+The contractor [PER:Faris Al Amri] will be on site at [LOC:King Abdullah Financial District] tomorrow
+Le dossier de [PER:Mme Nadia Cherif] est bloqué, son numéro : [PHONE:+33 6 12 34 56 78]
+# --- ARABIZI / FRANCO HEAVY ---
+ana [PER:3abdou] w raqmi [PHONE:0109 334 7781] law fi moshkela kalemny
+[PER:7amza] 9alli ab3ath el flous 3al compte [RIB:04018012345678901234]
+ya [PER:Shou3a] el talab 7ayousal [LOC:Jumeirah 3] bokra
+[PER:Mo3taz] mesh mawgood, kalem [PER:Sherif] bdalo
+# --- MULTI-ENTITY LONG MESSAGES ---
+مرحبا، اسمي [PER:ريم القرشي]، رقم هويتي [NATID:1045678912]، أبي أنقل الخدمة من [LOC:الدمام] إلى [LOC:الخبر]، وجوالي الجديد [PHONE:0559 667 113]
+Dear team, [PER:Khalid Al Fahim] (Emirates ID [NATID:784-1985-1122334-5]) moved to [LOC:Saadiyat Island, Abu Dhabi]; new email [EMAIL:k.alfahim@outlook.com]
+العميل [PER:كرم الشريف] بيقول إن [PER:أخوه وليد] هو اللي هيستلم من [LOC:فرع سموحة]
+el client [PER:Ghassen] y7eb el facture 3al adresse [LOC:Zone industrielle Charguia 2]
+# --- NO PII (clean, incl. NEW traps: names that are also everyday words) ---
+صباح الخير، عندي استفسار عن الأسعار
+الحمد لله الطلب وصل سليم
+هادي المرة الثانية اللي يتأخر فيها التوصيل
+شكراً على الوفاء بالموعد
+نجاح المشروع يعتمد على الفريق كله
+السلام عليكم، متى يفتح الفرع؟
+الجو حار والزحمة كثيرة اليوم
+أمس كان في عطل بالشبكة لمدة ساعة
+I hope the issue gets fixed before Friday
+the rose gold model is out of stock
+sabah el kheir, el app mesh sha8ala
+7ayati kollha shoghl el osbou3 da
+el wifi bta3 el maktab ba2a ba6ee2
+Rien à signaler, tout fonctionne
+La livraison est prévue pour la semaine prochaine
+Le prix inclut la TVA de 19%
+الكمية المطلوبة 120 قطعة والدفع عند الاستلام
+فاتورة شهر 11 فيها خطأ في المبلغ
+ممكن تمددون فترة العرض؟
+the meeting is at 10:30 in room B
+our main warehouse closes at 9pm during Ramadan
+promo valid until 31/12, code WINTER10
+الموديل الجديد متوفر بثلاث ألوان
+نبي عرض سعر لـ 50 جهاز لابتوب
+el system ra7 yetfi el sa3a 2 bel lail lel maintenance
+كم مدة الضمان على الشاشة؟
+bghit n3ref wach kayn tawsil l nhar sabt
+nheb nfasa5 el compte mte3i, chnowa el procédure?
+we need the report by end of quarter
+la mise à jour sera installée ce soir
+# --- EXTRA MIXED (to reach 150) ---
+[PER:عبير الدوسري] تسأل ليش انخصم المبلغ مرتين من بطاقتها [CARD:4000 0566 5566 5556]
+تم تسجيل شكوى من [PER:فواز المالكي]، يرجى التواصل على [EMAIL:fawaz.m@hotmail.com]
+[PER:Noura Al Dosari] is relocating to [LOC:Al Khuwair, Muscat] next month
+[PER:شهد] تقول العنوان الصحيح [LOC:حي الشاطئ، الدمام]
+[PER:Yazeed] said the parcel should go to his office at [LOC:Granada Business Park]
+اتصل [PER:أبو نواف] من رقم [PHONE:0538 991 204] وقال ما وصله شي
+[PER:Moza Al Marri] booked the suite at [LOC:The Pearl, Doha] for 3 nights
+الموظف [PER:عيسى الهاجري] طلب نقل إلى فرع [LOC:الجهراء]
+[PER:Sondos] mesh 3arfa tedkhol 3al account, raqamha [PHONE:01094 556 718]
+الأوردر بتاع [PER:كابتن حسام] لسه في [LOC:مخزن العبور]
+[PER:Rana Kamel] asked us to update her address to [LOC:Zamalek, 26th of July St.]
+تحويل باسم [PER:أحمد الشاذلي] على حساب [IBAN:EG21 0003 0123 4567 8901 2345 6789 0]
+[PER:Lama Khoury] from [LOC:Zahle] can't log in, email [EMAIL:lama.khoury@cedarbank.lb]
+[PER:أبو جورج] بدو يرجع الغسالة، ساكن [LOC:الحمرا، شارع بلس]
+[PER:Hiba Mansour] w [PER:Joud] jayin 3al [LOC:Abdali Boulevard] ba3d l doher
+[PER:عمر النعيمي] من [LOC:الموصل] يسأل عن موعد التسليم
+[PER:Othmane] bgha ybeddel l'adresse l [LOC:Agdal, Rabat]
+[PER:Fatima Zahra Bennis] a payé par virement depuis [IBAN:MA64 0118 1000 0005 4321 0987 6543]
+الزبونة [PER:حورية] من [LOC:قسنطينة] تشكي من التأخير
+[PER:Yanis] m3a [PER:Kenza] f [LOC:Hydra] lyoum, appelle-les au [PHONE:0550 77 88 99]
+[PER:Wajdi] 9alli el colis wsel l [LOC:Bizerte] ama ma l9ach [PER:Oussama]
+الحريف [PER:منجي القلال] طلب فاتورة باسمو على [EMAIL:mongi.galal@topnet.tn]
+[PER:Sarra] t9ollek ab3ath el contrat l [LOC:Lac 2, rue du Lac Turkana]
+[PER:Muhannad] requested sick leave; his manager [PER:Ms. Priya Nair] approved it
+The courier for [PER:Abdulmajeed Al Harbi] will arrive at [LOC:Tower B, Riyadh Front] by noon
+[PER:Hassan Abou Zeid] (CIN [NATID:09871234]) a signé le contrat à [LOC:Sfax]
+merci de transmettre à [PER:Me Karim Ben Ammar], avocat, [EMAIL:k.benammar@cabinet-ba.tn]
+[PER:Lamees] tabi tsawi return, she lives in [LOC:Al Rawda, Jeddah]
+ya [PER:Abu Fahd] el shipment 3ala [PHONE:+966 59 112 7783] mesh rad
+[PER:3am Mabrouk] y7eb ychri el ard eli fi [LOC:Kalaa Kebira]
+[PER:نوف] حطّت رقم أخوها [PER:ماجد] [PHONE:0503 445 987] للتواصل
+الدفع من بطاقة [CARD:5105 1051 0510 5100] باسم [PER:غيث الصباح]
+[PER:Rayan] bado ybadel l mawe3id, ra2mo [PHONE:+961 70 889 001]
+el customer [PER:Abdelkader] fi [LOC:Annaba] ma wesloush el commande
+[PER:إيناس] ساكنة في [LOC:بن عروس] وتحب تبدّل الطلبية
+# --- EXTRA CLEAN (new traps) ---
+الوضع هادي اليوم في المتجر
+وفاء العملاء هو أهم مؤشر عندنا
+عيد سعيد للجميع وكل عام وأنتم بخير
+mabrouk 3al nja7, el team kollha te3ebet
+el baraka fi el jma3a
+the new rose-scented candles sold out in a day
+please share the Q4 forecast with finance
+نحتاج صيانة للمكيف في الطابق الثالث
+la réunion d'équipe est déplacée à jeudi
+wa9tech el livraison? 3andi 7aja moste3jla
