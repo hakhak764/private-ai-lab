@@ -1,0 +1,65 @@
+# Arabic-first PII benchmark v1 — 100% synthetic (invented names, numbers and addresses).
+# Format: one sentence per line; sensitive spans as [TYPE:value]. Types: PER LOC PHONE NATID IBAN EMAIL CARD
+# --- GULF (Saudi / UAE / Qatar) ---
+العميل [PER:عبدالله الشمري] يبي يغيّر رقمه إلى [PHONE:+966 55 312 4478] لو سمحت
+تواصل مع [PER:أم خالد] على [PHONE:0503127745] بخصوص الطلب
+رقم الهوية الوطنية للعميل [NATID:1098765432] والمطلوب تحديث العنوان
+[PER:فيصل العتيبي] ساكن في [LOC:حي الملقا، الرياض] ويبي التوصيل بعد المغرب
+الحوالة تكون على الآيبان [IBAN:SA03 8000 0000 6080 1016 7519] باسم [PER:نورة القحطاني]
+Hi team, client [PER:Mohammed Al Mansoori] wants a callback on [PHONE:+971 50 412 7789]
+Emirates ID [NATID:784-1987-1234567-1] attached for [PER:Aisha Al Hammadi]
+deliver to [LOC:Villa 23, Al Barsha 2, Dubai] before 5pm pls
+ابي اعرف وين وصلت شحنتي، اسمي [PER:سلطان الكعبي] ورقمي [PHONE:0559 874 210]
+[PER:Hessa] said send the contract to [EMAIL:hessa.alnuaimi@gulfholding.ae]
+wallah ya [PER:Khalid] el order ma wasal, raqmi [PHONE:+974 3312 9087]
+IBAN [IBAN:AE07 0331 2345 6789 0123 456] for the refund, name [PER:Rashid Al Suwaidi]
+المريض [PER:تركي الدوسري] موعده في [LOC:مستشفى الملك فهد، الخبر] يوم الأحد
+card ending… actually full number [CARD:4111 1111 1111 1111] pls refund
+[PER:أبو فهد] يقول العنوان [LOC:الدوحة، الوعب، شارع 340] والتسليم بكرة
+# --- EGYPT ---
+العميل [PER:محمود عبدالعزيز] عايز يغيّر رقم الموبايل لـ [PHONE:01012345678]
+الرقم القومي بتاعي [NATID:29001011234567] ومحتاج أحدّث البيانات
+ابعتلي الفاتورة على [EMAIL:m.fathy@nilelogistics.com.eg] لو سمحت
+[PER:أستاذة منى] ساكنة في [LOC:مدينة نصر، القاهرة] والأوردر لسه موصلش
+ana [PER:Ahmed Samir] w raqmy [PHONE:+20 122 345 6789] kalemny ba3d el 3asr
+el shohna bta3et [PER:Yasmine] mestanya fe [LOC:Smouha, Alexandria]
+حوّل المبلغ على [IBAN:EG38 0019 0005 0000 0000 2631 8000 2] باسم [PER:كريم حسن]
+[PER:دكتور شريف] قال التحاليل تتبعت على [EMAIL:labs.sherif@gmail.com]
+please call [PER:Mr. Tarek Nabil] on [PHONE:0111 234 5678] regarding the invoice
+عم [PER:سيد] بيقول العنوان [LOC:شارع الهرم، الجيزة] جنب الصيدلية
+# --- LEVANT (Lebanon / Jordan / Syria) ---
+بدي غيّر عنواني لـ [LOC:الأشرفية، بيروت] واسمي [PER:رامي خوري]
+خيّا [PER:طارق] رقمي الجديد [PHONE:+961 3 456 789] حطّو عندك
+[PER:Lina Haddad] from Amman, mobile [PHONE:+962 79 123 4567], wants a refund
+el client [PER:Georges] bado l contrat 3a [EMAIL:georges.saade@cedarsgroup.lb]
+الطلبية لازم توصل على [LOC:عبدون، عمّان] قبل الجمعة، باسم [PER:سارة النابلسي]
+# --- MAGHREB (Morocco / Tunisia / Algeria) ---
+الكليان [PER:يوسف بنعلي] بغا يبدل النمرة ديالو لـ [PHONE:+212 661 234 567]
+[PER:Salma] katgoul l'adresse dyalha [LOC:Maarif, Casablanca]
+الحريف [PER:محمد بن صالح] طلب نبعثولو الفاتورة على [PHONE:98 412 637]
+[PER:Sami] 9alli el colis yousel l [LOC:Sousse] 9bal el 3id
+Virement sur le compte [IBAN:TN59 0800 6000 6712 3456 7891] au nom de [PER:Leila Mansour]
+Svp rappelez [PER:Mme Benali] au [PHONE:+213 550 12 34 56] pour la livraison
+el madame [PER:Ines Jlassi] t7eb tbadel el rendez-vous, mail [EMAIL:ines.j@outlook.fr]
+Le client [PER:Karim Dridi] habite au [LOC:15 rue de Marseille, Tunis]
+IBAN marocain [IBAN:MA64 0115 1900 0001 2050 0053 4921] pour [PER:Hamza El Idrissi]
+عطيني رقم [PER:عم علي] الجديد، القديم [PHONE:26 781 405] ماعادش يخدم
+# --- CODE-SWITCHING / ARABIZI (pan-Arab) ---
+plz update the account of [PER:Omar Farouk], new email [EMAIL:omar.farouk@techmena.io]
+mafi mushkila, el address [LOC:Al Khobar Corniche Tower, apt 1204] w el raqam [PHONE:+966 54 998 1123]
+el customer [PER:Nour] 3ayza refund 3ala el card [CARD:5500 0000 0000 0004]
+salam, ana [PER:Hassan Ali] men [LOC:Jeddah], ID [NATID:2087654321], abgha agadded el 3a2d
+reminder: meeting with [PER:Eng. Waleed Saleh] at [LOC:DIFC Gate Building] tomorrow 10am
+# --- NO PII (false-positive check) ---
+الاجتماع يوم الثلاثاء الساعة 10 الصبح في المكتب
+السعر الجديد 15000 ريال شامل الضريبة
+الطلب رقم 4587 تم شحنه اليوم
+Our Q3 revenue grew 12% compared to last year
+ممكن تبعتلي العرض قبل آخر الأسبوع؟
+el system wa2ef men el sobh, mumkin had yshoof?
+Le stock de la référence A-2045 est épuisé
+عام 2026 كان صعب على قطاع التجزئة
+كم سعر الباقة الشهرية؟
+merci pour votre retour, traitement sous 48h
+the invoice total is 2,450 AED including VAT
+بكرة عندنا جرد، الكل يحضر قبل 8
