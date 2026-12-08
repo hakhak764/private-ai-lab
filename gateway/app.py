@@ -25,6 +25,7 @@ LOCAL_MODEL = os.getenv("LOCAL_MODEL", "qwen3:8b")
 FRONTIER_MODEL = os.getenv("FRONTIER_MODEL", "claude-sonnet-5-5")
 KEYS_FILE = Path(os.getenv("KEYS_FILE", "keys.json"))
 AUDIT_FILE = os.getenv("AUDIT_FILE", "audit/audit.jsonl")
+PII_LLM = os.getenv("PII_LLM", "0") == "1"  # enable the local-LLM context layer for names/places
 
 app = FastAPI(title="Private AI Gateway", version="0.1")
 app.state.transport = None  # tests inject a mock transport here
@@ -76,7 +77,7 @@ async def _ask_frontier(prompt: str) -> str:
 
 @app.get("/health")
 def health():
-    return {"status": "ok", "local_model": LOCAL_MODEL,
+    return {"status": "ok", "local_model": LOCAL_MODEL, "pii_llm_layer": PII_LLM,
             "frontier": "configured" if os.getenv("ANTHROPIC_API_KEY") else "not configured"}
 
 
@@ -84,7 +85,7 @@ def health():
 async def chat(body: ChatIn, authorization: str | None = Header(default=None)):
     client = _client_for(authorization)
     t0 = time.perf_counter()
-    pii_types = sorted({e.type for e in detect(body.prompt)})
+    pii_types = sorted({e.type for e in detect(body.prompt, PII_LLM)})
     frontier_ok = bool(os.getenv("ANTHROPIC_API_KEY"))
 
     if pii_types:
@@ -99,7 +100,7 @@ async def chat(body: ChatIn, authorization: str | None = Header(default=None)):
     status, answer = "ok", ""
     try:
         if route == "frontier":
-            safe_prompt, _ = redact(body.prompt)  # defence in depth: never send raw PII out
+            safe_prompt, _ = redact(body.prompt, PII_LLM)  # defence in depth: never send raw PII out
             answer = await _ask_frontier(safe_prompt)
         else:
             answer = await _ask_local(body.prompt)

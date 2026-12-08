@@ -48,3 +48,26 @@ def test_regional_formats():
     assert types("الرقم القومي 29001011234567") == ["NATID"]
     assert types("الهوية 1098765432") == ["NATID"]
     assert types("IBAN SA03 8000 0000 6080 1016 7519") == ["IBAN"]
+
+
+def test_llm_layer_rejects_trap_and_adds_unknown_name(monkeypatch):
+    import gateway.pii as pii
+
+    def fake_llm(text):
+        i = text.find("هيثم")
+        return [("PER", i, i + 4)] if i >= 0 else []
+
+    monkeypatch.setattr(pii, "llm_entities", fake_llm)
+    assert [e.type for e in pii.detect("أنا سعيد جدا بالخدمة")] == ["PER"]          # rules alone: false alarm
+    assert [e.type for e in pii.detect("أنا سعيد جدا بالخدمة", use_llm=True)] == []  # model rejects the trap
+    assert [e.type for e in pii.detect("كلم هيثم بكرة", use_llm=True)] == ["PER"]    # model adds unknown name
+
+
+def test_llm_layer_fails_closed(monkeypatch):
+    import gateway.pii as pii
+
+    def broken(text):
+        raise ConnectionError("ollama down")
+
+    monkeypatch.setattr(pii, "llm_entities", broken)
+    assert "UNVERIFIED" in [e.type for e in pii.detect("hello there", use_llm=True)]

@@ -7,6 +7,7 @@ Two metrics that matter to a client:
 """
 import re
 import sys
+import time
 from collections import Counter
 from pathlib import Path
 
@@ -14,6 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from gateway.pii import detect  # noqa: E402
 
 TYPE_MAP = {"CIN": "NATID", "RIB": "IBAN"}  # detector names -> benchmark names
+USE_LLM = "--llm" in sys.argv
 TAG = re.compile(r"\[([A-Z]+):([^\]]+)\]")
 
 
@@ -33,13 +35,14 @@ def parse(line):
 def main(path):
     lines = [l.strip() for l in Path(path).read_text(encoding="utf-8").splitlines()
              if l.strip() and not l.startswith("#")]
+    t0 = time.time()
     tp, fn = Counter(), Counter()
     fp = 0
     pii_sent = leaked = clean_sent = false_alarm = 0
     misses = []
     for line in lines:
         text, gold = parse(line)
-        pred = [(TYPE_MAP.get(e.type, e.type), e.start, e.end) for e in detect(text)]
+        pred = [(TYPE_MAP.get(e.type, e.type), e.start, e.end) for e in detect(text, USE_LLM) if e.type != "UNVERIFIED"]
         hit_pred = set()
         for gt, gs, ge in gold:
             j = next((i for i, (pt, ps, pe) in enumerate(pred) if ps < ge and gs < pe), None)
@@ -56,6 +59,8 @@ def main(path):
             clean_sent += 1
             false_alarm += bool(pred)
 
+    mode = "rules + local LLM" if USE_LLM else "rules only"
+    print(f"Mode: {mode}   time: {time.time() - t0:.0f}s")
     print(f"Sentences: {len(lines)}  (with PII: {pii_sent}, clean: {clean_sent})\n")
     print(f"{'type':6} {'caught':>7} {'total':>6} {'recall':>7}")
     for t in sorted(set(tp) | set(fn)):

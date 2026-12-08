@@ -1,4 +1,4 @@
-"""PII detection & redaction — v0.3 (rule-based).
+"""PII detection & redaction — v0.4 (rules + optional local-LLM context layer).
 
 Handles phone, ID and IBAN formats for the Gulf, Egypt, the Levant and the Maghreb, and Arabic-Indic digits (٠١٢٣٤٥٦٧٨٩ / ۰۱۲۳۴۵۶۷۸۹).
 Person names and places: rule-based layer in names.py (v0.3).
@@ -7,6 +7,7 @@ import re
 from dataclasses import dataclass
 
 from .names import find_names_locations
+from .llm_ner import llm_entities
 
 # Arabic-Indic and Eastern Arabic-Indic digits -> ASCII (1 char -> 1 char, so offsets stay valid)
 _DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹", "0123456789" * 2)
@@ -50,7 +51,7 @@ class Entity:
     value: str
 
 
-def detect(text: str) -> list[Entity]:
+def detect(text: str, use_llm: bool = False) -> list[Entity]:
     norm = text.translate(_DIGITS)
     taken = [False] * len(norm)
     found: list[Entity] = []
@@ -70,7 +71,21 @@ def detect(text: str) -> list[Entity]:
                 taken[i] = True
             found.append(Entity(etype, s, e, text[s:e]))
     # names / places come last: numbers and structured IDs keep priority on overlaps
-    for etype, s, e in sorted(find_names_locations(norm), key=lambda x: (x[1], -(x[2] - x[1]))):
+    rule_spans = find_names_locations(norm)
+    if use_llm:
+        try:
+            llm = llm_entities(norm)
+        except Exception:
+            # fail closed: if the context layer is down, treat the text as sensitive
+            found.append(Entity("UNVERIFIED", 0, 0, ""))
+            llm = None
+        if llm is not None:
+            def confirmed(s, e):
+                return any(ls < e and s < le for _, ls, le in llm)
+            # strong rule evidence is kept; weak (lexicon-only) evidence needs the model's confirmation
+            rule_spans = [x for x in rule_spans if x[3] or confirmed(x[1], x[2])]
+            rule_spans += [(t, s, e, True) for t, s, e in llm]
+    for etype, s, e, _strong in sorted(rule_spans, key=lambda x: (x[1], -(x[2] - x[1]))):
         if any(taken[s:e]):
             continue
         for i in range(s, e):
@@ -79,12 +94,14 @@ def detect(text: str) -> list[Entity]:
     return sorted(found, key=lambda x: x.start)
 
 
-def redact(text: str) -> tuple[str, dict[str, str]]:
+def redact(text: str, use_llm: bool = False) -> tuple[str, dict[str, str]]:
     """Replace each entity with a placeholder like [PHONE_1]; return text + mapping."""
     counters: dict[str, int] = {}
     mapping: dict[str, str] = {}
     out, last = [], 0
-    for ent in detect(text):
+    for ent in detect(text, use_llm):
+        if ent.type == "UNVERIFIED":
+            continue
         counters[ent.type] = counters.get(ent.type, 0) + 1
         tag = f"[{ent.type}_{counters[ent.type]}]"
         mapping[tag] = ent.value

@@ -76,7 +76,7 @@ def _strip_prefix(w):
 
 
 def find_names_locations(text: str):
-    """Return list of (type, start, end)."""
+    """Return list of (type, start, end, strong). strong=False means lexicon-only evidence (no title / cue word)."""
     spans = []
     toks = list(_ar_tokens(text))
 
@@ -101,30 +101,30 @@ def find_names_locations(text: str):
                 break
             if is_title and end == e:
                 continue  # a title alone is not a name
-            spans.append(("PER", start, end))
+            spans.append(("PER", start, end, is_title or end > e))
 
     # --- Latin person names
     for m in re.finditer(r"\b" + LAT_TITLES + r"\s+(" + LAT_CAP + r"(?:\s+(?:" + LAT_PARTICLES + r"\s+)?" + LAT_CAP + r"){0,2})", text):
-        spans.append(("PER", m.start(), m.end()))
+        spans.append(("PER", m.start(), m.end(), True))
     for m in re.finditer(r"\b([A-Za-z][a-zà-ÿ]+)\b", text):
         if m.group(1).lower() in FIRST_LAT:
             end = m.end()
             tail = re.match(r"(?:\s+(?:" + LAT_PARTICLES + r"\s+)?" + LAT_CAP + r"){0,2}", text[end:])
             end += tail.end() if tail else 0
-            spans.append(("PER", m.start(), end))
+            spans.append(("PER", m.start(), end, end > m.end()))
 
     # --- Arabic locations: cue word + up to 3 words (+ optional ", city")
     for m in re.finditer(AR_LOC_CUES + r"(?:\s+(?:" + AR_WORD + r"|\d+)){1,3}(?:\s*،\s*" + AR_WORD + r")?", text):
-        spans.append(("LOC", m.start(), m.end()))
+        spans.append(("LOC", m.start(), m.end(), True))
     for s, e, w in toks:
         base, off = _strip_prefix(w)
         if base in CITIES_AR:
-            spans.append(("LOC", s + off, e))
+            spans.append(("LOC", s + off, e, False))
 
     # --- Latin locations: number? + cue + words, and city names
     for m in re.finditer(r"(?:\b\d+\s*,?\s*)?\b" + LAT_LOC_CUES + r"\b[\w\s'\-]{0,40}?(?=[,.;]|\s+(?:before|pour|pls|for|w|et|and|tomorrow|demain)\b|$)", text, re.I):
-        spans.append(("LOC", m.start(), m.end()))
+        spans.append(("LOC", m.start(), m.end(), True))
     for m in re.finditer(r"\b([A-Za-z]+)\b", text):
         if m.group(1).lower() in CITIES_LAT:
-            spans.append(("LOC", m.start(), m.end()))
+            spans.append(("LOC", m.start(), m.end(), False))
     return spans
