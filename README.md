@@ -11,7 +11,7 @@ A privacy-aware AI gateway, built step by step while learning DevOps and cyberse
 ## Roadmap
 - [x] Phase 1 — Workstation + first local LLM (Ollama); small vs medium model comparison
 - [x] Phase 2 — Hardened cloud server: key-only SSH, no root, ufw, fail2ban, auto security updates
-- [ ] Phase 3 — Private AI API behind a reverse proxy with TLS + authentication
+- [x] Phase 3 — Private AI API behind a reverse proxy with TLS + authentication
 - [ ] Phase 4 — **Hybrid gateway**: route each request to the private model or a frontier API; tamper-evident audit log
 - [ ] Phase 5 — **Arabic / Darija / French PII detection** with a measured benchmark against a generic tool
 - [ ] Phase 6 — Monitoring, backups, client-ready demo and an "AI data-leak audit" offer
