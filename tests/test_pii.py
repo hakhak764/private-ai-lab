@@ -16,7 +16,7 @@ def test_arabic_indic_digits():
 
 
 def test_cin_vs_phone():
-    assert types("CIN 08123456") == ["CIN"]
+    assert types("CIN 08123456") == ["NATID"]
 
 
 def test_email_iban_rib_card():
@@ -36,3 +36,15 @@ def test_redact_mixed_darija_french():
     safe, mapping = redact(text)
     assert "98918698" not in safe and "hakim@mail.tn" not in safe and "TN59" not in safe
     assert set(mapping) == {"[PHONE_1]", "[EMAIL_1]", "[IBAN_1]"}
+
+
+def test_regional_formats():
+    assert types("raqmi +966 55 312 4478") == ["PHONE"]
+    assert types("call 0503127745") == ["PHONE"]
+    assert types("موبايلي 01012345678") == ["PHONE"]
+    assert types("+961 3 456 789") == ["PHONE"]
+    assert types("+212 661 234 567") == ["PHONE"]
+    assert types("Emirates ID 784-1987-1234567-1") == ["NATID"]
+    assert types("الرقم القومي 29001011234567") == ["NATID"]
+    assert types("الهوية 1098765432") == ["NATID"]
+    assert types("IBAN SA03 8000 0000 6080 1016 7519") == ["IBAN"]

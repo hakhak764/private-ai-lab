@@ -19,3 +19,17 @@
 **Leak rate: 49%** — almost half of the sentences containing PII had nothing detected and would have reached an external AI unprotected. False alarms on clean sentences: 0/12.
 
 Next: international phone/ID formats (SA, AE, QA, EG, LB, JO, MA, DZ), then Arabic/Arabizi name and address detection, re-measured on the same benchmark.
+
+## Step 1 — detector v0.2: regional phone / ID / IBAN formats
+Added international formats for 14 countries, local mobile formats (SA/AE 05x, EG 01x, MA 06/07, TN 8-digit), UAE Emirates ID, Egyptian national ID, Saudi national ID/iqama, regional IBANs.
+
+| Metric | v0 | v0.2 |
+|---|---|---|
+| PHONE recall | 60% | 100% |
+| NATID recall | 25% | 100% |
+| PER / LOC recall | 0% / 0% | 0% / 0% |
+| All entities | 27% | 37% |
+| **Leak rate** | **49%** | **29%** |
+| False alarms (clean sentences) | 0/12 | 0/12 |
+
+Caveat: v1 is also the development set. A separate held-out set (v2) will be written for the final, honest score.

@@ -1,6 +1,6 @@
-"""PII detection & redaction — v0 (rule-based).
+"""PII detection & redaction — v0.2 (rule-based).
 
-Handles Tunisian formats and Arabic-Indic digits (٠١٢٣٤٥٦٧٨٩ / ۰۱۲۳۴۵۶۷۸۹).
+Handles phone, ID and IBAN formats for the Gulf, Egypt, the Levant and the Maghreb, and Arabic-Indic digits (٠١٢٣٤٥٦٧٨٩ / ۰۱۲۳۴۵۶۷۸۹).
 Names and addresses in Arabic/Darija/French are NOT covered yet (Phase 5).
 """
 import re
@@ -10,13 +10,22 @@ from dataclasses import dataclass
 _DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹", "0123456789" * 2)
 
 _SEP = r"[\s.\-]?"
+_CC = r"(?:966|971|974|965|973|968|20|961|962|963|964|212|213|216|218)"  # Gulf, Egypt, Levant, Maghreb
+_IBAN_CC = r"(?:SA|AE|QA|KW|BH|OM|EG|LB|JO|IQ|MA|DZ|TN|LY|FR|BE|DE|GB|ES|IT|NL)"
 PATTERNS = [  # order = priority when spans overlap
     ("EMAIL", re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+")),
-    ("IBAN", re.compile(r"\bTN\d{2}(?:\s?\d){20}\b", re.I)),
+    ("IBAN", re.compile(r"\b" + _IBAN_CC + r"\d{2}(?:\s?[A-Z0-9]){11,30}\b", re.I)),
+    # national IDs
+    ("NATID", re.compile(r"(?<!\d)784-?\d{4}-?\d{7}-?\d(?!\d)")),        # UAE Emirates ID
+    ("NATID", re.compile(r"(?<!\d)[23]\d{13}(?!\d)")),                    # Egypt national ID (14)
     ("CARD", re.compile(r"(?<!\d)(?:\d" + _SEP + r"){12,18}\d(?!\d)")),
     ("RIB", re.compile(r"(?<!\d)(?:\d" + _SEP + r"){19}\d(?!\d)")),
-    ("PHONE", re.compile(r"(?:(?:\+|00)216" + _SEP + r")?(?<!\d)[2-9]\d(?:" + _SEP + r"\d){6}(?!\d)")),
-    ("CIN", re.compile(r"(?<!\d)[01]\d{7}(?!\d)")),
+    # phones: international, then local mobile formats
+    ("PHONE", re.compile(r"(?:\+|00)" + _CC + _SEP + r"\d(?:" + _SEP + r"\d){6,10}(?!\d)")),
+    ("PHONE", re.compile(r"(?<!\d)0(?:5\d|1[0125]|[67]\d)(?:" + _SEP + r"\d){7,8}(?!\d)")),  # SA/AE 05x, EG 01x, MA 06/07
+    ("NATID", re.compile(r"(?<!\d)[12]\d{9}(?!\d)")),                     # Saudi national ID / iqama (10)
+    ("PHONE", re.compile(r"(?<!\d)[2-9]\d(?:" + _SEP + r"\d){6}(?!\d)")),  # Tunisia 8-digit
+    ("NATID", re.compile(r"(?<!\d)[01]\d{7}(?!\d)")),                     # Tunisia CIN (8)
 ]
 
 
@@ -49,6 +58,8 @@ def detect(text: str) -> list[Entity]:
             if any(taken[s:e]):
                 continue
             digits = re.sub(r"\D", "", m.group())
+            if etype == "IBAN" and len(re.sub(r"\D", "", digits)) < 10:
+                continue
             if etype == "CARD" and not (13 <= len(digits) <= 19 and _luhn_ok(digits)):
                 continue
             if etype == "RIB" and len(digits) != 20:
