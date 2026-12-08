@@ -2,16 +2,19 @@
 
 🇫🇷 [Version française](README.fr.md)
 
-A self-hosted, private AI lab built step by step while learning DevOps and cybersecurity.
+A privacy-aware AI gateway, built step by step while learning DevOps and cybersecurity.
 
-**Goal:** run AI models on infrastructure I control — no data leaves the server — and document every step as proof of work.
+**The problem:** companies want frontier-level AI, but cannot send sensitive data (clients, contracts, health, finance) to external APIs. Generic redaction tools are mostly built for English and miss names, numbers and addresses in Arabic, Tunisian/Maghrebi dialect and mixed Arabic-French text.
+
+**The approach:** a gateway that keeps sensitive requests on a private model the company controls, sends only redacted, non-sensitive work to frontier models, and logs every decision in a tamper-evident audit trail.
 
 ## Roadmap
-- [x] Phase 1 — Local workstation: WSL2 + Ubuntu, Git, SSH keys
-- [x] Phase 1 — First local LLM with Ollama
-- [ ] Phase 2 — Cloud server (DigitalOcean) + hardening (SSH, firewall, fail2ban)
-- [ ] Phase 3 — Private AI API behind a reverse proxy with TLS + auth
-- [ ] Phase 4 — Monitoring, backups, and a client-ready demo
+- [x] Phase 1 — Workstation + first local LLM (Ollama); small vs medium model comparison
+- [x] Phase 2 — Hardened cloud server: key-only SSH, no root, ufw, fail2ban, auto security updates
+- [ ] Phase 3 — Private AI API behind a reverse proxy with TLS + authentication
+- [ ] Phase 4 — **Hybrid gateway**: route each request to the private model or a frontier API; tamper-evident audit log
+- [ ] Phase 5 — **Arabic / Darija / French PII detection** with a measured benchmark against a generic tool
+- [ ] Phase 6 — Monitoring, backups, client-ready demo and an "AI data-leak audit" offer
 
 ## Journal
-See [`docs/`](docs/) for a log of each step.
+See [`docs/`](docs/) — one file per step, including the problems hit and how they were solved.
