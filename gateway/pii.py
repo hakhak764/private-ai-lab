@@ -1,10 +1,12 @@
-"""PII detection & redaction — v0.2 (rule-based).
+"""PII detection & redaction — v0.3 (rule-based).
 
 Handles phone, ID and IBAN formats for the Gulf, Egypt, the Levant and the Maghreb, and Arabic-Indic digits (٠١٢٣٤٥٦٧٨٩ / ۰۱۲۳۴۵۶۷۸۹).
-Names and addresses in Arabic/Darija/French are NOT covered yet (Phase 5).
+Person names and places: rule-based layer in names.py (v0.3).
 """
 import re
 from dataclasses import dataclass
+
+from .names import find_names_locations
 
 # Arabic-Indic and Eastern Arabic-Indic digits -> ASCII (1 char -> 1 char, so offsets stay valid)
 _DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹", "0123456789" * 2)
@@ -67,6 +69,13 @@ def detect(text: str) -> list[Entity]:
             for i in range(s, e):
                 taken[i] = True
             found.append(Entity(etype, s, e, text[s:e]))
+    # names / places come last: numbers and structured IDs keep priority on overlaps
+    for etype, s, e in sorted(find_names_locations(norm), key=lambda x: (x[1], -(x[2] - x[1]))):
+        if any(taken[s:e]):
+            continue
+        for i in range(s, e):
+            taken[i] = True
+        found.append(Entity(etype, s, e, text[s:e]))
     return sorted(found, key=lambda x: x.start)
 
 

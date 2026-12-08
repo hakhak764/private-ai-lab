@@ -1,0 +1,45 @@
+# HELD-OUT test set v2 — written AFTER detector v0.3; never used for tuning. 100% synthetic.
+# --- GULF ---
+لو سمحت حدّث بيانات [PER:هيثم الزهراني]، رقمه [PHONE:0532 118 904]
+[PER:جواهر المطيري] تبي ترجّع المنتج، ساكنة في [LOC:حي النرجس]
+السلام عليكم معك [PER:ثامر البلوشي] من [LOC:مسقط]، عندي مشكلة في الفاتورة
+customer [PER:Dhafer Al Qahtani] called twice, number [PHONE:+966 56 770 3321]
+please ship to [LOC:Building 14, Al Nahda 1, Sharjah] attention [PER:Shamma]
+[PER:بو راشد] يقول حوّلوا المبلغ على [IBAN:AE46 0260 0010 1234 5678 901]
+iqama no. [NATID:2456789013] for [PER:Arvind]—he's a driver on our fleet
+الموظف [PER:متعب الحربي] غايب اليوم، تواصلوا مع مديره
+# --- EGYPT ---
+[PER:مدام هويدا] عايزة تلغي الاشتراك، رقمها [PHONE:01223344556]
+الأوردر رايح [LOC:التجمع الخامس] باسم [PER:شادي منير]
+el mandoob [PER:Ragab] mesh by-rod 3ala [PHONE:0100 987 6543]
+ana [PER:Nada] w sakna fi [LOC:Heliopolis] law momken teb3atly el invoice
+بطاقتي الرقم القومي [NATID:30107152101234] ومحتاجة أعمل تحديث
+[PER:Eng. Mostafa Galal] requested access, email [EMAIL:m.galal@deltabuild.com.eg]
+# --- LEVANT ---
+مرحبا، أنا [PER:جود العلي] ورقمي [PHONE:+962 77 654 3210]
+[PER:Ziad] w [PER:Rita] baddon yghayro l address la [LOC:Hamra Street, Beirut]
+البضاعة لازم توصل لـ [LOC:دوار الداخلية] اليوم، اسأل عن [PER:أبو سليم]
+# --- MAGHREB ---
+[PER:Mehdi Bennani] bgha yrje3 l commande, numero dyalo [PHONE:0612 345 678]
+الحريف [PER:عمر الزغلامي] يسكن في [LOC:المرسى] وما خلصش الفاتورة
+[PER:Mme Khadija Tazi] demande un rappel au [PHONE:+212 5 22 44 66 88]
+envoyez le contrat à [PER:Nabil Hamdi], [EMAIL:nabil.hamdi@cap-maghreb.dz]
+[PER:Rim] 9atletli el adresse jdida [LOC:Cité Ennasr, Ariana]
+compte [IBAN:TN59 2500 7000 0001 2345 6789] mta3 [PER:Haythem]
+# --- CODE-SWITCHING / ARABIZI ---
+yo [PER:abdo] el meeting m3a [PER:Ms. Grace Kim] fi [LOC:One Central, DWTC] at 3
+salam [PER:Lulwa] el refund ra7 yenzel 3al card [CARD:4012 8888 8888 1881]
+3afwan ya [PER:Mshari] ana mesh 3arif el address, [LOC:Al Rawdah, Abu Dhabi] tamam?
+# --- NO PII, with traps (names that are also common words) ---
+أنا سعيد جدا بالخدمة، شكرا لكم
+كان التعامل كريم ومحترم من الفريق
+عندي أمل إن الطلب يوصل بكرة
+الحديقة جميلة والجو رائع اليوم
+the dashboard shows 1,250 active users this week
+التحديث رقم 3 بيكون الساعة 9 بالليل
+el promo code SUMMER25 ma yemshish
+merci, tout est clair pour moi
+وين أقدر ألاقي سياسة الاسترجاع؟
+the new office opens in March
+الشحنة فيها 48 كرتونة
+nheb na3ref el horaires mta3 el weekend

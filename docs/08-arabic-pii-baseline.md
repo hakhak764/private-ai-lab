@@ -33,3 +33,19 @@ Added international formats for 14 countries, local mobile formats (SA/AE 05x, E
 | False alarms (clean sentences) | 0/12 | 0/12 |
 
 Caveat: v1 is also the development set. A separate held-out set (v2) will be written for the final, honest score.
+
+## Step 2 — detector v0.3: rule-based names & places
+Generic regional lexicons (Arabic-script and Latin first names, Gulf/Egypt/Levant/Maghreb cities), title cues (أم/أبو/دكتور/Mr/Mme/Eng…), address cues (حي/شارع/نهج/rue/Villa/Tower…), Arabic diacritics handled.
+
+| Metric | v0.2 | v0.3 — dev set (v1) | **v0.3 — held-out (v2)** |
+|---|---|---|---|
+| PER recall | 0% | 100% | **48%** |
+| LOC recall | 0% | 100% | **45%** |
+| Numbers / IDs / IBAN / email | 100% | 100% | **100%** |
+| All entities | 37% | 100% | **62%** |
+| **Leak rate** | 29% | 0% | **12%** |
+| False alarms on clean sentences | 0/12 | 0/12 | **4/12** |
+
+**Why the gap matters:** the dev-set score is inflated because the rules were written while looking at it. The held-out set (written after v0.3, never used for tuning) gives the honest number: **62%**.
+Misses: names outside the lexicon (هيثم، جواهر، Shamma, Lulwa), places with no cue word (التجمع الخامس، Heliopolis). False alarms: names that are also common words (سعيد "happy", كريم "generous", أمل "hope", جميلة "beautiful").
+False alarms are the safe failure (request stays local); leaks are the dangerous one. Rules have hit their ceiling → next layer: context-aware detection with the local LLM (v0.4).
