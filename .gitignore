@@ -3,3 +3,7 @@
 *.pem
 id_*
 secrets/
+keys.json
+audit/
+.venv/
+__pycache__/

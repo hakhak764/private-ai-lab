@@ -1,0 +1,75 @@
+"""PII detection & redaction — v0 (rule-based).
+
+Handles Tunisian formats and Arabic-Indic digits (٠١٢٣٤٥٦٧٨٩ / ۰۱۲۳۴۵۶۷۸۹).
+Names and addresses in Arabic/Darija/French are NOT covered yet (Phase 5).
+"""
+import re
+from dataclasses import dataclass
+
+# Arabic-Indic and Eastern Arabic-Indic digits -> ASCII (1 char -> 1 char, so offsets stay valid)
+_DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹", "0123456789" * 2)
+
+_SEP = r"[\s.\-]?"
+PATTERNS = [  # order = priority when spans overlap
+    ("EMAIL", re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+")),
+    ("IBAN", re.compile(r"\bTN\d{2}(?:\s?\d){20}\b", re.I)),
+    ("CARD", re.compile(r"(?<!\d)(?:\d" + _SEP + r"){12,18}\d(?!\d)")),
+    ("RIB", re.compile(r"(?<!\d)(?:\d" + _SEP + r"){19}\d(?!\d)")),
+    ("PHONE", re.compile(r"(?:(?:\+|00)216" + _SEP + r")?(?<!\d)[2-9]\d(?:" + _SEP + r"\d){6}(?!\d)")),
+    ("CIN", re.compile(r"(?<!\d)[01]\d{7}(?!\d)")),
+]
+
+
+def _luhn_ok(digits: str) -> bool:
+    total, alt = 0, False
+    for ch in reversed(digits):
+        d = int(ch)
+        if alt:
+            d = d * 2 - 9 if d > 4 else d * 2
+        total += d
+        alt = not alt
+    return total % 10 == 0
+
+
+@dataclass
+class Entity:
+    type: str
+    start: int
+    end: int
+    value: str
+
+
+def detect(text: str) -> list[Entity]:
+    norm = text.translate(_DIGITS)
+    taken = [False] * len(norm)
+    found: list[Entity] = []
+    for etype, rx in PATTERNS:
+        for m in rx.finditer(norm):
+            s, e = m.span()
+            if any(taken[s:e]):
+                continue
+            digits = re.sub(r"\D", "", m.group())
+            if etype == "CARD" and not (13 <= len(digits) <= 19 and _luhn_ok(digits)):
+                continue
+            if etype == "RIB" and len(digits) != 20:
+                continue
+            for i in range(s, e):
+                taken[i] = True
+            found.append(Entity(etype, s, e, text[s:e]))
+    return sorted(found, key=lambda x: x.start)
+
+
+def redact(text: str) -> tuple[str, dict[str, str]]:
+    """Replace each entity with a placeholder like [PHONE_1]; return text + mapping."""
+    counters: dict[str, int] = {}
+    mapping: dict[str, str] = {}
+    out, last = [], 0
+    for ent in detect(text):
+        counters[ent.type] = counters.get(ent.type, 0) + 1
+        tag = f"[{ent.type}_{counters[ent.type]}]"
+        mapping[tag] = ent.value
+        out.append(text[last:ent.start])
+        out.append(tag)
+        last = ent.end
+    out.append(text[last:])
+    return "".join(out), mapping

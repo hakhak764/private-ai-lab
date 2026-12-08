@@ -1,0 +1,38 @@
+from gateway.pii import detect, redact
+
+
+def types(t):
+    return [e.type for e in detect(t)]
+
+
+def test_tunisian_phone_formats():
+    assert types("عيطلي ع 98 918 698 توا") == ["PHONE"]
+    assert types("call +216 23520525 please") == ["PHONE"]
+    assert types("tel: 55.314.111") == ["PHONE"]
+
+
+def test_arabic_indic_digits():
+    assert types("رقمي ٩٨٩١٨٦٩٨") == ["PHONE"]
+
+
+def test_cin_vs_phone():
+    assert types("CIN 08123456") == ["CIN"]
+
+
+def test_email_iban_rib_card():
+    assert types("mail: hakim.b@example.tn") == ["EMAIL"]
+    assert types("IBAN TN59 1000 6035 1835 9847 8831") == ["IBAN"]
+    assert types("RIB 10006035183598478831") == ["RIB"]
+    assert types("carte 4111 1111 1111 1111") == ["CARD"]
+
+
+def test_not_pii():
+    assert types("الاجتماع يوم 25 على الساعة 10 و 2026") == []
+    assert types("السعر 15000 دينار") == []
+
+
+def test_redact_mixed_darija_french():
+    text = "Ab3athli 3la 98918698 wala sur hakim@mail.tn, el compte TN59 1000 6035 1835 9847 8831"
+    safe, mapping = redact(text)
+    assert "98918698" not in safe and "hakim@mail.tn" not in safe and "TN59" not in safe
+    assert set(mapping) == {"[PHONE_1]", "[EMAIL_1]", "[IBAN_1]"}
