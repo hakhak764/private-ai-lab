@@ -1,10 +1,11 @@
 """Privacy-aware AI gateway — v0.1
 
-POST /v1/chat  {"prompt": "...", "mode": "auto" | "local"}
+POST /v1/chat  {"prompt": "...", "mode": "auto" | "local" | "frontier"}
   - authenticates the client (per-client keys, stored hashed)
   - detects PII; sensitive prompts stay on the private local model
-  - non-sensitive prompts may go to a frontier API (if configured), after redaction
-  - every decision goes to a tamper-evident audit log
+  - non-sensitive HARD prompts go to Claude (if configured), after redaction; easy ones stay local
+  - if Claude fails, a PII-free prompt falls back to the local model
+  - every decision (route, reason, difficulty, token usage) goes to a tamper-evident audit log
 """
 import hashlib
 import json
@@ -12,6 +13,7 @@ import os
 import re
 import time
 from pathlib import Path
+from typing import Literal
 
 import httpx
 from fastapi import FastAPI, Header, HTTPException
@@ -19,6 +21,7 @@ from pydantic import BaseModel
 
 from .audit import AuditLog
 from .pii import detect, redact
+from .router import decide
 
 OLLAMA_URL = os.getenv("OLLAMA_URL", "http://127.0.0.1:11434")
 LOCAL_MODEL = os.getenv("LOCAL_MODEL", "qwen3:8b")
@@ -27,14 +30,14 @@ KEYS_FILE = Path(os.getenv("KEYS_FILE", "keys.json"))
 AUDIT_FILE = os.getenv("AUDIT_FILE", "audit/audit.jsonl")
 PII_LLM = os.getenv("PII_LLM", "0") == "1"  # enable the local-LLM context layer for names/places
 
-app = FastAPI(title="Private AI Gateway", version="0.1")
+app = FastAPI(title="Private AI Gateway", version="0.2")
 app.state.transport = None  # tests inject a mock transport here
 audit = AuditLog(AUDIT_FILE)
 
 
 class ChatIn(BaseModel):
     prompt: str
-    mode: str = "auto"  # "auto" or "local"
+    mode: Literal["auto", "local", "frontier"] = "auto"
 
 
 def _client_for(authorization: str | None) -> str:
@@ -63,7 +66,7 @@ async def _ask_local(prompt: str) -> str:
     return re.sub(r"<think>.*?</think>", "", text, flags=re.S).strip()
 
 
-async def _ask_frontier(prompt: str) -> str:
+async def _ask_frontier(prompt: str) -> tuple[str, dict]:
     async with _http() as c:
         r = await c.post(
             "https://api.anthropic.com/v1/messages",
@@ -72,7 +75,10 @@ async def _ask_frontier(prompt: str) -> str:
                   "messages": [{"role": "user", "content": prompt}]},
         )
         r.raise_for_status()
-        return "".join(b.get("text", "") for b in r.json().get("content", []))
+        data = r.json()
+        usage = data.get("usage", {})
+        return ("".join(b.get("text", "") for b in data.get("content", [])),
+                {"input_tokens": usage.get("input_tokens"), "output_tokens": usage.get("output_tokens")})
 
 
 @app.get("/health")
@@ -86,22 +92,20 @@ async def chat(body: ChatIn, authorization: str | None = Header(default=None)):
     client = _client_for(authorization)
     t0 = time.perf_counter()
     pii_types = sorted({e.type for e in detect(body.prompt, PII_LLM)})
-    frontier_ok = bool(os.getenv("ANTHROPIC_API_KEY"))
+    decision = decide(body.prompt, pii_found=bool(pii_types), mode=body.mode,
+                      frontier_ok=bool(os.getenv("ANTHROPIC_API_KEY")))
+    route, reason = decision.route, decision.reason
 
-    if pii_types:
-        route, reason = "local", "pii_detected"
-    elif body.mode == "local":
-        route, reason = "local", "client_requested_local"
-    elif frontier_ok:
-        route, reason = "frontier", "no_pii"
-    else:
-        route, reason = "local", "frontier_not_configured"
-
-    status, answer = "ok", ""
+    status, answer, usage, fell_back = "ok", "", {}, False
     try:
         if route == "frontier":
             safe_prompt, _ = redact(body.prompt, PII_LLM)  # defence in depth: never send raw PII out
-            answer = await _ask_frontier(safe_prompt)
+            try:
+                answer, usage = await _ask_frontier(safe_prompt)
+            except Exception:
+                # safe: the prompt has no PII, and the local model is private by design
+                route, reason, fell_back = "local", "frontier_failed_fallback_local", True
+                answer = await _ask_local(body.prompt)
         else:
             answer = await _ask_local(body.prompt)
     except Exception as exc:  # upstream failure is logged, then reported
@@ -111,6 +115,8 @@ async def chat(body: ChatIn, authorization: str | None = Header(default=None)):
         client=client, route=route, reason=reason,
         model=FRONTIER_MODEL if route == "frontier" else LOCAL_MODEL,
         pii_types=pii_types,
+        difficulty=decision.difficulty, difficulty_score=decision.score, difficulty_cues=decision.cues,
+        fell_back=fell_back, usage=usage,
         prompt_sha256=hashlib.sha256(body.prompt.encode()).hexdigest(),
         prompt_chars=len(body.prompt),
         latency_ms=round((time.perf_counter() - t0) * 1000),
@@ -118,5 +124,5 @@ async def chat(body: ChatIn, authorization: str | None = Header(default=None)):
     )
     if status != "ok":
         raise HTTPException(502, f"upstream model failed ({status}); audit {audit_id[:12]}")
-    return {"answer": answer, "route": route, "reason": reason,
+    return {"answer": answer, "route": route, "reason": reason, "difficulty": decision.difficulty,
             "pii_detected": pii_types, "audit_id": audit_id[:12]}
