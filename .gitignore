@@ -7,3 +7,4 @@ keys.json
 audit/
 .venv/
 __pycache__/
+demo/out/
