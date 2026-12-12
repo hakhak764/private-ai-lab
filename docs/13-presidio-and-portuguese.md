@@ -44,5 +44,31 @@ NER_MODEL=qwen2.5:0.5b python bench/run_bench.py bench/pt_br_pii_v1.txt --llm
 ```
 Treat any claim about the deployed model as unproven until these two numbers exist. A 0.5B model is expected to be much weaker than 8B; that is a hypothesis, not a result.
 
+## 4. Presidio as an optional extra layer (rules + Presidio PER/LOC)
+`PII_PRESIDIO=1` unions Presidio's PERSON/LOCATION spans (`gateway/presidio_layer.py`, `en_core_web_sm`, threshold 0.0, off by default) with our rules; identifiers stay with our rules. If enabled but broken, the text is `UNVERIFIED` (routed local). Same data, same metrics code (`python bench/run_bench.py <set> --presidio`).
+
+| Set | Detector | ALL recall | Leak rate | Clean sentences falsely flagged | False-positive spans |
+|---|---|---|---|---|---|
+| v3 held-out | rules only | 57% | 14/111 (13%) | 2/40 | 9 |
+| v3 | Presidio alone (all types) | 70% | 6/111 (5%) | 23/40 | 95 |
+| v3 | **rules + Presidio** | **78% (188/241)** | **5/111 (5%)** | 15/40 | 50 |
+| v2 held-out | rules only | 62% | 3/26 (12%) | 4/12 | 6 |
+| v2 | Presidio alone | 67% | 3/26 (12%) | 4/12 | 24 |
+| v2 | **rules + Presidio** | **75%** | **1/26 (4%)** | 6/12 | 16 |
+| PT-BR (30+10) | rules only | 28% | 17/30 (57%) | 0/10 | 0 |
+| PT-BR | Presidio-en alone | 93% | 1/30 (3%) | 9/10 | 28 |
+| PT-BR | **rules + Presidio** | **83% (38/46)** | **1/30 (3%)** | 5/10 | 9 |
+| v1 (tuned on) | rules + Presidio | 100% | 0/45 | 7/12 (rules alone: 0/12) | 32 |
+
+**Reading:** the combination has the best recall and lowest leak of the rule-based options on every held-out set, and fewer false alarms than Presidio alone because only PERSON/LOCATION are taken from it — but it **raises false alarms vs our rules** (v3: 2/40 → 15/40; v1: 0/12 → 7/12). A false alarm costs utility (the request is answered by the local model, not Claude), not privacy. It still misses 22% of v3 entities and 17% of PT entities; it is not a replacement for the local-model layer (rules + 8B: 99%, unmeasured combined with Presidio). The PT set was not tuned on, but Presidio's English model on Portuguese names is luck of capitalisation patterns, not a validated Portuguese detector. Synthetic data, small sets.
+
+**Cost (`bench/measure_resources.py`, this 4-core/15 GB sandbox, v3 sentences):**
+| Mode | Peak RSS of the Python process | First call | Median / p95 per detect() |
+|---|---|---|---|
+| rules only | 29 MB | 0.0 s | 0.1 ms / 0.2 ms |
+| rules + Presidio | **159 MB** (+130 MB) | 1.0 s (model load) | 3.8 ms / 5.3 ms |
+
+The lab server has **1 GB RAM** and also runs the local model and Caddy: +130 MB is material and **has not been measured on the server** (slower CPU, other processes). Latency here is small next to model inference. Enable on the server only after measuring `free -m` before/after.
+
 ## Code change in this round
 `NER_MODEL` now defaults to `LOCAL_MODEL` (then `qwen3:8b`), so the server no longer needs a separate NER model installed (test added).
