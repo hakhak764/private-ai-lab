@@ -5,7 +5,8 @@ import os
 import httpx
 
 OLLAMA_URL = os.getenv("OLLAMA_URL", "http://127.0.0.1:11434")
-NER_MODEL = os.getenv("NER_MODEL", "qwen3:8b")
+# NER_MODEL wins; else the same model the gateway answers with (always installed on the server); else the lab default.
+NER_MODEL = os.getenv("NER_MODEL") or os.getenv("LOCAL_MODEL") or "qwen3:8b"
 
 PROMPT = """You detect personal data in customer messages written in any Arabic dialect (Gulf, Egyptian, Levantine, Maghrebi), Arabizi/Franco (Arabic in Latin letters with digits like 3, 7, 9), English or French — often mixed in one message.
 

@@ -40,3 +40,15 @@ def test_ordinary_text_not_flagged():
     for t in ["What is a firewall?", "Release 2026-12-11 is ready", "We sold 3 items for 120 dollars",
               "one two three, easy as that"]:
         assert not detect(t), t
+
+
+def test_ner_model_defaults_follow_local_model(monkeypatch):
+    import importlib
+    import gateway.llm_ner as m
+    monkeypatch.delenv("NER_MODEL", raising=False)
+    monkeypatch.setenv("LOCAL_MODEL", "qwen2.5:0.5b")
+    assert importlib.reload(m).NER_MODEL == "qwen2.5:0.5b"
+    monkeypatch.setenv("NER_MODEL", "other:1b")
+    assert importlib.reload(m).NER_MODEL == "other:1b"
+    monkeypatch.delenv("NER_MODEL"); monkeypatch.delenv("LOCAL_MODEL")
+    assert importlib.reload(m).NER_MODEL == "qwen3:8b"

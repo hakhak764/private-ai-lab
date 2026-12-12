@@ -17,16 +17,16 @@ The router, the redaction regexes, the FastAPI service, the hash chain as an ide
 | Weakness | Status |
 |---|---|
 | Benchmarks are synthetic; v3 is partly seen after fixes | Need real, consented samples |
-| No comparison against a generic tool on the same set yet (promised in the roadmap) | **Not done** — do not claim superiority until measured |
-| The deployed small model (`qwen2.5:0.5b`) is unmeasured; the 99% figure used an 8B model | Measure on the server first |
-| Portuguese and other non-Arabic names depend entirely on the local-model layer | Measure per language before selling it |
+| Comparison against a generic tool (Presidio) | **Done, `docs/13`**: Presidio default has higher recall than our rules on v3 names/places (70% vs 57%) with many false alarms; ours is better on identifiers and precision. No superiority claim |
+| The deployed small model (`qwen2.5:0.5b`) is unmeasured; the 99% figure used an 8B model | Still **not measured** (sandbox cannot download models); command in `docs/13` §3 |
+| Portuguese names/addresses | Measured on 30 sentences: rules leak 57% (17/30); Presidio-pt finds 88% of names. Depends on the local-model layer, unmeasured in Portuguese |
 | Difficulty router: 88% on a small author-written set; misses open-ended hard questions | Collect real labelled prompts |
 | Single maintainer, no independent security test, no certification | Third-party review is the next credibility step |
 | The log is written by the gateway itself | Mitigated by anchor + key custody, not eliminated |
 
 ## Next steps that build the moat (in order)
 1. Deploy and measure the real server model; publish the numbers whatever they are.
-2. Run the same benchmark through one generic tool and publish the comparison with method.
+2. ~~Compare with a generic tool~~ done (`docs/13`); repeat on client data.
 3. Get 2–3 consented design-partner samples (mini-audits) in different countries.
 4. Independent review of the gateway and deployment.
 5. Only then widen the claims (new languages, sectors, compliance mapping with local counsel).
