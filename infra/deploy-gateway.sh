@@ -107,12 +107,14 @@ sleep 4
 echo "=== gateway: $(systemctl is-active gateway)   caddy: $(systemctl is-active caddy)"
 echo "=== local health: $(curl -s 127.0.0.1:8080/health)"
 echo "=== store this audit anchor OFF the server (detects deleted log tail):"
-"$APP/.venv/bin/python" - <<PY || true
+# run from $APP: `python -` puts the current directory on sys.path, and `gateway` lives in $APP
+( cd "$APP" && "$APP/.venv/bin/python" - <<'PY'
 from gateway.audit import anchor
 import os
-p="/var/lib/gateway/audit.jsonl"
+p = "/var/lib/gateway/audit.jsonl"
 print(anchor(p) if os.path.exists(p) else "(no entries yet)")
 PY
+) || echo "(anchor unavailable: run  cd $APP && .venv/bin/python -m gateway.verify_audit /var/lib/gateway/audit.jsonl --key-hex <AUDIT_HMAC_KEY> --print-anchor )"
 echo ""
 echo "=== CLIENT KEY for '$CLIENT' — shown only once, save it on your laptop:"
 echo "$KEY"
