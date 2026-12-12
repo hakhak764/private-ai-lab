@@ -30,6 +30,7 @@ LOCAL_MODEL = os.getenv("LOCAL_MODEL", "qwen3:8b")
 FRONTIER_MODEL = os.getenv("FRONTIER_MODEL", "claude-sonnet-5-5")
 KEYS_FILE = Path(os.getenv("KEYS_FILE", "keys.json"))
 AUDIT_FILE = os.getenv("AUDIT_FILE", "audit/audit.jsonl")
+PII_PRESIDIO = os.getenv("PII_PRESIDIO", "0") == "1"  # optional extra PER/LOC layer (gateway/presidio_layer.py)
 PII_LLM = os.getenv("PII_LLM", "0") == "1"  # enable the local-LLM context layer for names/places
 # Fail-closed: without the context layer, names/places are mostly invisible, so nothing may leave the machine.
 REQUIRE_PII_LLM = os.getenv("REQUIRE_PII_LLM", "1") == "1"
@@ -149,7 +150,7 @@ def health():
 @app.get("/v1/status")
 def status(request: Request, authorization: str | None = Header(default=None)):
     _client_for(authorization, request)
-    return {"status": "ok", "version": app.version, "local_model": LOCAL_MODEL, "pii_llm_layer": PII_LLM,
+    return {"status": "ok", "version": app.version, "local_model": LOCAL_MODEL, "pii_llm_layer": PII_LLM, "pii_presidio_layer": PII_PRESIDIO,
             "frontier": "configured" if os.getenv("ANTHROPIC_API_KEY") else "not configured",
             "frontier_allowed": bool(os.getenv("ANTHROPIC_API_KEY")) and (PII_LLM or not REQUIRE_PII_LLM),
             "difficulty_llm": DIFFICULTY_LLM, "counters": dict(counters)}
@@ -164,7 +165,7 @@ async def chat(body: ChatIn, request: Request, authorization: str | None = Heade
         raise HTTPException(429, "rate limit exceeded")
     t0 = time.perf_counter()
     # detection can call the local LLM (seconds): keep it off the event loop so other clients are not frozen
-    entities = await asyncio.to_thread(detect, body.prompt, PII_LLM)
+    entities = await asyncio.to_thread(detect, body.prompt, PII_LLM, PII_PRESIDIO)
     pii_types = sorted({e.type for e in entities})
     decision = decide(body.prompt, pii_found=bool(pii_types), mode=body.mode,
                       frontier_ok=bool(os.getenv("ANTHROPIC_API_KEY")),

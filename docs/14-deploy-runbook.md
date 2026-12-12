@@ -42,6 +42,19 @@ read -rs K; curl -s -H "Authorization: Bearer $K" -H 'content-type: application/
    Expect route `local`, never `frontier`.
 4. Frontier (Claude) stays off until the owner adds `ANTHROPIC_API_KEY` to `/etc/gateway/gateway.env` himself, via `read -rs` + `sed`/editor. Claude never receives or uses the key.
 
+## Phase 3 (optional) — Presidio layer, only after measuring memory (server has 1 GB)
+Not enabled by default; +~130 MB RSS was measured off-server only. Check free memory before and after:
+```
+free -m
+```
+```
+cd /opt/private-ai-lab && .venv/bin/pip install -r requirements-presidio.txt && .venv/bin/python -m spacy download en_core_web_sm
+```
+```
+cd /opt/private-ai-lab && .venv/bin/python bench/measure_resources.py --presidio && .venv/bin/python bench/run_bench.py bench/arabic_pii_v3_heldout.txt --presidio
+```
+Only if memory is comfortable: `echo 'PII_PRESIDIO=1' >> /etc/gateway/gateway.env && systemctl restart gateway`, then `curl -s 127.0.0.1:8080/health` must show `"pii_presidio_layer":true`, and `free -m` again. Unverified risk: the service unit sets `MemoryDenyWriteExecute=true`; spaCy/numpy were not tested under it. If the gateway crashes or everything routes local after enabling, check `journalctl -u gateway -n 30` and report — do not loosen the sandbox without review. If the model is missing the gateway fails closed (everything routes local) — it does not leak.
+
 ## After any phase — evidence
 Print the anchor again and store it off the server; copy the HMAC key to the client's safe, not to the server's backups:
 ```

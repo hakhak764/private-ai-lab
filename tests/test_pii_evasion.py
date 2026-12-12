@@ -52,3 +52,18 @@ def test_ner_model_defaults_follow_local_model(monkeypatch):
     assert importlib.reload(m).NER_MODEL == "other:1b"
     monkeypatch.delenv("NER_MODEL"); monkeypatch.delenv("LOCAL_MODEL")
     assert importlib.reload(m).NER_MODEL == "qwen3:8b"
+
+
+def test_presidio_layer_adds_names_and_fails_closed(monkeypatch):
+    import gateway.presidio_layer as pl
+    from gateway.pii import detect
+    text = "please ask Gustavo about the contract"
+    assert not [e for e in detect(text) if e.type == "PER"]                   # rules alone miss it
+    monkeypatch.setattr(pl, "presidio_spans", lambda t: [("PER", t.index("Gustavo"), t.index("Gustavo") + 7)])
+    assert [e.value for e in detect(text, False, True) if e.type == "PER"] == ["Gustavo"]
+    assert not [e for e in detect(text, False, False) if e.type == "PER"]     # off by default
+
+    def boom(t):
+        raise RuntimeError("model missing")
+    monkeypatch.setattr(pl, "presidio_spans", boom)
+    assert any(e.type == "UNVERIFIED" for e in detect(text, False, True))     # enabled but broken -> fail closed
