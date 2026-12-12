@@ -4,6 +4,7 @@ Order of decisions (first match wins) — privacy always beats cost/quality:
   1. PII found (or the PII layer could not verify)  -> local   (never leaves the private model)
   2. client asked for mode="local"                   -> local
   3. frontier API not configured                     -> local
+  3b. PII context layer (local LLM) not active       -> local   (fail-closed: rules alone miss ~60% of names)
   4. client asked for mode="frontier"                -> frontier (already PII-free by rule 1)
   5. difficulty == "hard"                            -> frontier
   6. otherwise (easy)                                -> local   (cheaper, faster, nothing leaves)
@@ -63,7 +64,7 @@ def score_difficulty(prompt: str) -> tuple[int, list[str]]:
     return score, cues
 
 
-def decide(prompt: str, *, pii_found: bool, mode: str, frontier_ok: bool) -> Decision:
+def decide(prompt: str, *, pii_found: bool, mode: str, frontier_ok: bool, pii_verified: bool = True) -> Decision:
     score, cues = score_difficulty(prompt)
     difficulty = "hard" if score >= HARD_THRESHOLD else "easy"
 
@@ -76,6 +77,8 @@ def decide(prompt: str, *, pii_found: bool, mode: str, frontier_ok: bool) -> Dec
         return d("local", "client_requested_local")
     if not frontier_ok:
         return d("local", "frontier_not_configured")
+    if not pii_verified:
+        return d("local", "pii_layer_not_verified")
     if mode == "frontier":
         return d("frontier", "client_requested_frontier")
     if difficulty == "hard":

@@ -25,3 +25,5 @@ Phase 4 completed in code: [`gateway/router.py`](../gateway/router.py) + [`gatew
 - The difficulty score is a keyword heuristic, not a measured classifier. It will misjudge some prompts in both directions; scores and cues are logged so it can be tuned on real traffic. Threshold and cues are untested against a labelled set.
 - Tokens are logged, not a currency cost: prices change, so convert tokens to cost at reporting time.
 - Not yet redeployed: run `infra/deploy-gateway.sh` and set `ANTHROPIC_API_KEY` in the service environment to enable the Claude route on the server. Tests use mocked transports; no real Claude or Ollama call was made in this session.
+
+> Update 2026-12-12: an adversarial review changed several defaults (frontier is now fail-closed, keyed audit log, limits). See [`11-hardening-v0.3.md`](11-hardening-v0.3.md).

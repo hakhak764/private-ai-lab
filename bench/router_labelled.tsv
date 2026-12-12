@@ -1,0 +1,51 @@
+# label<TAB>prompt   — easy = a small local model answers well; hard = benefits from a frontier model
+# Written by the router's author (optimistic). Replace/extend with real, labelled client prompts.
+easy	What is a firewall?
+easy	Translate "good morning" to French.
+easy	Give me three synonyms for "fast".
+easy	What is the capital of Tunisia?
+easy	Summarize this in one sentence: the meeting moved to Tuesday.
+easy	Explain DNS simply
+easy	How do I say thank you in Arabic?
+easy	Quelle est la différence entre un switch et un routeur ?
+easy	Donne-moi une définition de la cybersécurité.
+easy	Corrige la faute : "je suis aller au marché".
+easy	ما هو الفرق بين HTTP و HTTPS؟
+easy	ترجم "كيف حالك" إلى الإنجليزية
+easy	اكتب لي تحية قصيرة لزبون
+easy	What does RAM stand for?
+easy	Is Python a compiled language?
+easy	List the days of the week in French.
+easy	Rewrite politely: send me the file now.
+easy	ما عاصمة مصر؟
+easy	Define encryption in two lines.
+easy	Combien de jours dans une année bissextile ?
+hard	Debug this: ```def f(x):\n    return x[1:]\n``` it crashes on empty input, refactor it and explain the root cause
+hard	Analyze the trade-offs between a monolith and microservices for a 5-person team and compare their failure modes step by step
+hard	Compare two database architectures for audit logging and evaluate their complexity and cost
+hard	Write a report on our incident response policy and compare it with ISO 27001 requirements
+hard	Prove that the sum of two even numbers is even, then derive a general theorem for modular arithmetic
+hard	Design a plan for migrating a legacy SQL schema to PostgreSQL, step by step, with rollback strategy
+hard	Analyse et compare ces deux stratégies de sauvegarde étape par étape, puis évalue les risques
+hard	Rédige un rapport sur la stratégie de sécurité et compare les trois options d'architecture
+hard	Optimise cet algorithme et explique sa complexité : ```for i in range(n):\n  for j in range(n): pass```
+hard	حلل وقارن بين خيارين لهندسة النظام خطوة بخطوة ثم قيّم المخاطر
+hard	اكتب تقرير عن سياسة الأمن وقارن بين ثلاثة خيارات واستراتيجية التنفيذ
+hard	Explain the root cause of this stack trace and propose how to refactor the retry logic: Traceback (most recent call last): File "a.py", line 3
+hard	Evaluate the pros and cons of on-device vs cloud inference for a bank, analyze the compliance impact, and draft a proposal
+hard	Write a SQL query: ```SELECT user_id, SUM(amount) FROM payments GROUP BY user_id HAVING SUM(amount) > 1000``` then optimize it and explain the plan
+hard	Derive the equation for compound interest and compare it with simple interest, step by step
+hard	Compare these architectures, analyze the trade-offs, and recommend a strategy. Why does option A fail under load? What about B? And how would C scale?
+# --- adversarial: hard without keywords / easy with "hard" keywords (added after the first 100% run) ---
+hard	Why does my startup keep losing customers right after onboarding, and what should we change first?
+hard	My Kubernetes pods restart every few minutes but the logs look clean. Where do I even start looking?
+hard	Je dois choisir entre deux fournisseurs cloud pour une banque tunisienne soumise à la loi sur les données personnelles. Que me conseilles-tu ?
+hard	عندي نظام يتباطأ كل يوم عند الساعة الثالثة ولا أجد السبب، كيف أتعامل مع هذا؟
+hard	Explain how TLS 1.3 handshake resumption can be abused for tracking and how browsers mitigate it
+hard	Is it legal to keep customer call recordings for five years under GDPR if consent was given verbally?
+easy	Compare "big" and "large" in one word.
+easy	Analyze: is "colour" spelled correctly in British English?
+easy	Write a report title for my notes about lunch.
+easy	Evaluate 2 + 2.
+easy	قارن بين كلمتي "جميل" و"حلو" في جملة واحدة
+easy	Donne un exemple de stratégie dans un jeu d'échecs en une phrase.

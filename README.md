@@ -12,7 +12,7 @@ A privacy-aware AI gateway, built step by step while learning DevOps and cyberse
 - [x] Phase 1 — Workstation + first local LLM (Ollama); small vs medium model comparison
 - [x] Phase 2 — Hardened cloud server: key-only SSH, no root, ufw, fail2ban, auto security updates
 - [x] Phase 3 — Private AI API behind a reverse proxy with TLS + authentication
-- [x] Phase 4 — **Hybrid gateway** (v0.2): PII → private model; hard PII-free requests → Claude after redaction; easy ones stay local; tamper-evident audit log. Redeploy pending
+- [x] Phase 4 — **Hybrid gateway** (v0.2): PII → private model; hard PII-free requests → Claude after redaction; easy ones stay local; tamper-evident audit log. v0.3 hardening in [`docs/11`](docs/11-hardening-v0.3.md); redeploy pending
 - [ ] Phase 5 — **Arabic / Darija / French PII detection** with a measured benchmark against a generic tool
 - [ ] Phase 6 — Monitoring, backups, client-ready demo and an "AI data-leak audit" offer
 
