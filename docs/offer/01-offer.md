@@ -4,7 +4,7 @@
 
 ## The problem
 - Staff already paste sensitive text into public AI tools. Nobody can show what left the company.
-- Generic redaction tools are built for English; they miss names, IDs and numbers in Gulf, Egyptian, Levantine and Maghrebi Arabic, in Arabizi, in Brazilian Portuguese, and in mixed-language messages.
+- Generic redaction tools are built mainly for English; in our own synthetic tests they flagged many harmless sentences and had no Arabic model out of the box (see `docs/13`). Names in Gulf, Egyptian, Levantine and Maghrebi Arabic, Arabizi and mixed-language messages are where a measured, per-language approach matters.
 - "We take privacy seriously" is not evidence. Auditors, regulators and boards ask for evidence.
 
 ## What you get
@@ -12,8 +12,8 @@
 2. **A private model for everything sensitive.** If personal or confidential data is detected — or the detector cannot be sure — the request is answered on your infrastructure and nothing leaves.
 3. **Frontier models only for hard, non-sensitive work**, after redaction, and only when you enable it. Off by default.
 4. **Fail-closed by design.** If the context layer that finds names and places is down, nothing is sent out.
-5. **A proof report you can re-check yourself**, produced from a tamper-evident log: what stayed private, what left (a keyed fingerprint and size of every external payload), and machine-checked invariants such as "no request containing personal data was sent externally". The client keeps the anchor (a short hash) outside the server, so rewriting or deleting history — by anyone, including the operator — is detectable.
-6. **Detection measured on *your* language and *your* formats** — with the miss rate reported, not hidden.
+5. **A proof report you can re-check yourself**, produced from a tamper-evident log: what stayed private, what left (a keyed fingerprint and size of every external payload), and machine-checked invariants such as "no request containing personal data was sent externally". **If** the client keeps the anchor (a short hash) outside the server and the audit key stays out of the operator's hands, rewriting or deleting history becomes detectable; without that, it is not guaranteed.
+6. **Detection measured on *your* language and *your* formats** — with the miss rate reported, not hidden. Today's published numbers and their limits: [05-claims-register.md](05-claims-register.md).
 
 ## What it is not
 - Not a compliance certificate and not legal advice; it is technical evidence your counsel and auditors can use.

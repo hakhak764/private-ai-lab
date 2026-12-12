@@ -1,0 +1,43 @@
+# Portuguese (pt-BR) PII test set v1 — 100% synthetic, written by the project author in ONE pass, BEFORE looking at how any detector scores on it.
+# Purpose: MEASURE (not tune) person-name / address / ID detection in Portuguese. Small (≈30 PII lines + 10 clean): wide error bars.
+# Format identical to the Arabic sets. Do NOT tune detectors on this file; if tuned, write a fresh v2 to evaluate on.
+O cliente [PER:Maria Fernanda Souza] pediu a segunda via da fatura
+Preciso atualizar o telefone do [PER:João Pedro Almeida] para [PHONE:(11) 91234-5678]
+Falei com a [PER:Carla Mendes] ontem, ela confirmou o pagamento
+O CPF do titular é [NATID:123.456.789-09], nome [PER:Rafael Oliveira Lima]
+Entregar na [LOC:Rua das Flores, 123, Pinheiros, São Paulo] até sexta
+Mande o boleto para [EMAIL:ana.paula@exemplo.com.br] por favor
+A empresa [PER:Luciana Barros] cadastrou o CNPJ [NATID:12.345.678/0001-95]
+O paciente [PER:Antônio Carlos Ferreira] precisa remarcar a consulta
+Ligar para o [PER:Marcelo] no número [PHONE:+55 21 98765-4321]
+Endereço de cobrança: [LOC:Avenida Paulista, 1000, Bela Vista]
+A [PER:Beatriz Nogueira] mora em [LOC:Belo Horizonte] e pediu reembolso
+O senhor [PER:Gustavo Henrique Pereira] assinou o contrato ontem
+Transferir para a conta de [PER:Juliana Castro], IBAN [IBAN:PT50 0002 0123 1234 5678 9015 4]
+O cartão [CARD:4111 1111 1111 1111] foi recusado para [PER:Thiago Ribeiro]
+Chamado aberto por [PER:Fernanda Lopes] — contato [EMAIL:fernanda.lopes@clinicasaude.com.br]
+A entrega para [PER:Paulo Sérgio] será na [LOC:Travessa dos Ipês, 45, Curitiba]
+Minha mãe, [PER:Dona Aparecida], precisa de ajuda com o app
+O advogado [PER:Ricardo Teixeira] enviou a petição
+Cliente [PER:Camila Duarte] reclama de cobrança duplicada, CPF [NATID:987.654.321-00]
+Visite o escritório na [LOC:Rua Augusta, 500, Consolação]
+O [PER:Felipe Araújo] não recebeu o código no celular [PHONE:11 99876-5432]
+A [PER:Larissa Monteiro] quer cancelar o plano
+Paciente [PER:Vinícius Barbosa], prontuário 4471, retorno em maio
+Encaminhar ao [PER:Dr. Eduardo Martins] o exame da [PER:Patrícia Gomes]
+O morador da [LOC:Rua Rio Branco, 88, Salvador] reclamou do barulho
+Fale com a [PER:Isabela Cardoso] no [PHONE:+55 31 3222-1100]
+Dados do sócio [PER:Leonardo Fonseca]: CPF [NATID:111.444.777-35]
+Pedido de [PER:Renata Machado] para [LOC:Porto Alegre] atrasou
+O funcionário [PER:Bruno Tavares] foi desligado em março
+Envie a nota fiscal para [EMAIL:financeiro@tavaresltda.com.br] e avise o [PER:Rodrigo]
+Explique a diferença entre um índice B-tree e um índice hash em um banco de dados
+Qual é a capital da Austrália e quando foi fundada?
+Escreva um poema curto sobre o mar
+Como calcular juros compostos em uma planilha?
+Resuma os principais pontos da Revolução Industrial
+Qual a diferença entre TCP e UDP?
+Sugira três ideias de nome para uma cafeteria
+Traduza "bom dia" para inglês e francês
+Como funciona a fotossíntese em plantas?
+Dê uma receita simples de pão de queijo
