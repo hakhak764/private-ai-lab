@@ -21,3 +21,9 @@ jobs:
           python bench/run_bench.py bench/arabic_pii_v1.txt | tee v1.txt
           grep -q "LEAK RATE: 0/45" v1.txt
           python bench/run_router_bench.py
+      - name: Proof demo (fails if anything sensitive would leave, or tampering goes unnoticed)
+        run: python demo/run_demo.py --out demo/out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: proof-report
+          path: demo/out/proof_report.md

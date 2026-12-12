@@ -14,7 +14,7 @@ from .llm_ner import llm_entities
 _DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹", "0123456789" * 2)
 
 _SEP = r"[\s.\-]?"
-_CC = r"(?:966|971|974|965|973|968|20|961|962|963|964|212|213|216|218|33|32|34|39|31|49|44|1)"  # Gulf, Egypt, Levant, Maghreb, + FR/EU/UK/US
+_CC = r"(?:966|971|974|965|973|968|20|961|962|963|964|212|213|216|218|33|32|34|39|31|49|44|55|351|1)"  # Gulf, Egypt, Levant, Maghreb, + FR/EU/UK/US
 _IBAN_CC = r"(?:SA|AE|QA|KW|BH|OM|EG|LB|JO|IQ|MA|DZ|TN|LY|FR|BE|DE|GB|ES|IT|NL)"
 _NUMWORDS = (r"zero|one|two|three|four|five|six|seven|eight|nine|oh|"
              r"z[ée]ro|un|deux|trois|quatre|cinq|sept|huit|neuf|"
@@ -25,6 +25,9 @@ PATTERNS = [  # order = priority when spans overlap
     ("EMAIL", re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+")),
     ("EMAIL", re.compile(r"[\w.+-]+\s*[\[(]\s*(?:at|arobase)\s*[\])]\s*[\w-]+(?:\s*[\[(]\s*(?:dot|point)\s*[\])]\s*[\w-]+)+", re.I)),
     ("IBAN", re.compile(r"\b" + _IBAN_CC + r"\d{2}(?:\s?[A-Z0-9]){11,30}\b", re.I)),
+    # Brazil: CPF / CNPJ (check digits validated below), formatted first
+    ("CPF", re.compile(r"(?<!\d)\d{3}\.\d{3}\.\d{3}-\d{2}(?!\d)")),
+    ("CNPJ", re.compile(r"(?<!\d)\d{2}\.\d{3}\.\d{3}/\d{4}-\d{2}(?!\d)")),
     # national IDs
     ("NATID", re.compile(r"(?<!\d)784-?\d{4}-?\d{7}-?\d(?!\d)")),        # UAE Emirates ID
     ("NATID", re.compile(r"(?<!\d)[23]\d{13}(?!\d)")),                    # Egypt national ID (14)
@@ -36,10 +39,32 @@ PATTERNS = [  # order = priority when spans overlap
     ("NATID", re.compile(r"(?<!\d)[12]\d{9}(?!\d)")),                     # Saudi national ID / iqama (10)
     ("PHONE", re.compile(r"(?<!\d)(?!(?:19|20)\d\d[-/.]\d\d[-/.]\d\d)[2-9](?:" + _SEP + r"\d){7}(?!\d)")),  # Tunisia 8-digit (also spaced out)
     ("NATID", re.compile(r"(?<!\d)[01]\d{7}(?!\d)")),                     # Tunisia CIN (8)
+    ("PHONE", re.compile(r"(?<!\d)\(\d{2}\)\s?9?\d{4}-?\d{4}(?!\d)")),             # Brazil local: (11) 91234-5678
+    ("CPF", re.compile(r"(?<!\d)\d{11}(?!\d)")),                                  # raw CPF, accepted only if check digits match
     # fail-closed catch-alls: long digit runs written one digit at a time, or spelled out in words
     ("NUMSEQ", re.compile(r"(?<!\d)(?:\d[\s.\-]){7,}\d(?!\d)")),
     ("SPOKEN_NUMBER", re.compile(r"(?<![\w])(?:(?:" + _NUMWORDS + r")[\s,.\-]+){5,}(?:" + _NUMWORDS + r")(?![\w])", re.I)),
 ]
+
+
+def _cpf_ok(d: str) -> bool:
+    if len(d) != 11 or d == d[0] * 11:
+        return False
+    for n in (9, 10):
+        total = sum(int(d[i]) * (n + 1 - i) for i in range(n))
+        if int(d[n]) != (total * 10 % 11) % 10:
+            return False
+    return True
+
+
+def _cnpj_ok(d: str) -> bool:
+    if len(d) != 14 or d == d[0] * 14:
+        return False
+    for n, w in ((12, [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2]), (13, [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2])):
+        r = sum(int(d[i]) * w[i] for i in range(n)) % 11
+        if int(d[n]) != (0 if r < 2 else 11 - r):
+            return False
+    return True
 
 
 def _luhn_ok(digits: str) -> bool:
@@ -80,6 +105,10 @@ def detect(text: str, use_llm: bool = False) -> list[Entity]:
             if etype == "IBAN" and len(re.sub(r"\D", "", digits)) < 10:
                 continue
             if etype == "CARD" and not (13 <= len(digits) <= 19 and _luhn_ok(digits)):
+                continue
+            if etype == "CPF" and not _cpf_ok(digits):
+                continue
+            if etype == "CNPJ" and not _cnpj_ok(digits):
                 continue
             if etype == "RIB" and len(digits) != 20:
                 continue

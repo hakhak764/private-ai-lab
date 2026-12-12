@@ -239,3 +239,15 @@ def test_status_counters(tmp_path, monkeypatch):
     c.post("/v1/chat", json={"prompt": "hi"}, headers={"Authorization": "Bearer bad"})
     st = c.get("/v1/status", headers=h).json()["counters"]
     assert st["route:frontier"] == 1 and st["event:auth_failed"] == 1
+
+
+def test_egress_ledger_records_what_left_only_for_frontier(tmp_path, monkeypatch):
+    from gateway.audit import fingerprint, load_key
+    c, h, seen, audit = make_app(tmp_path, monkeypatch, frontier=True)
+    c.post("/v1/chat", json={"prompt": HARD}, headers=h)
+    c.post("/v1/chat", json={"prompt": "call 98918698"}, headers=h)
+    lines = [json.loads(x) for x in audit.read_text().splitlines()]
+    sent = [b["messages"][0]["content"] for host, b in seen if host == "api.anthropic.com"]
+    assert len(sent) == 1
+    assert lines[0]["egress"] == {"hmac": fingerprint(sent[0], load_key(audit)), "chars": len(sent[0])}
+    assert lines[1]["egress"] is None and lines[1]["route"] == "local"

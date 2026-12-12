@@ -176,10 +176,12 @@ async def chat(body: ChatIn, request: Request, authorization: str | None = Heade
     if route == "frontier" and FRONTIER_DAILY_TOKENS and _tokens[(client, day)] >= FRONTIER_DAILY_TOKENS:
         route, reason = "local", "frontier_quota_exceeded"
 
-    status, answer, usage, fell_back = "ok", "", {}, False
+    status, answer, usage, fell_back, egress = "ok", "", {}, False, None
     try:
         if route == "frontier":
             safe_prompt, _ = redact(body.prompt, PII_LLM, entities)  # defence in depth: never send raw PII out
+            # egress ledger: a keyed fingerprint + size of EXACTLY what leaves the machine (not the text itself)
+            egress = {"hmac": fingerprint(safe_prompt, audit.key), "chars": len(safe_prompt)}
             try:
                 answer, usage = await _ask_frontier(safe_prompt)
                 _tokens[(client, day)] += (usage.get("input_tokens") or 0) + (usage.get("output_tokens") or 0)
@@ -199,7 +201,7 @@ async def chat(body: ChatIn, request: Request, authorization: str | None = Heade
         model=FRONTIER_MODEL if route == "frontier" else LOCAL_MODEL,
         pii_types=pii_types,
         difficulty=decision.difficulty, difficulty_score=decision.score, difficulty_cues=decision.cues,
-        fell_back=fell_back, usage=usage,
+        fell_back=fell_back, usage=usage, egress=egress,
         prompt_hmac=fingerprint(body.prompt, audit.key),
         prompt_chars=len(body.prompt),
         latency_ms=round((time.perf_counter() - t0) * 1000),
