@@ -5,7 +5,7 @@
 ## What we need from the client (before day 1)
 - An NDA, and a named technical contact.
 - **100–300 sample prompts or document excerpts**, preferably real but anonymised or synthetic-from-real, in the languages actually used. They are used only for measurement and are deleted at the end unless agreed otherwise.
-- A place to deploy: a VM (≥ 8 GB RAM for a small private model; more for a larger one) in the client's cloud account or on-premises, with outbound access only to the external model API if that route is wanted.
+- A place to deploy: a VM ([sizing to confirm: the lab server has 1 GB and runs only a 0.5B model; RAM needed for the model the client wants is not measured here]) in the client's cloud account or on-premises, with outbound access only to the external model API if that route is wanted.
 - A list of what counts as sensitive for them (ID formats, account numbers, internal project names).
 
 ## What we deliver

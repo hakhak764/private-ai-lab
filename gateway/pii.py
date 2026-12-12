@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from .names import find_names_locations
 from .normalize import normalize, to_original
 from .llm_ner import llm_entities
+from .secrets import find_secrets, find_terms
 
 # Arabic-Indic and Eastern Arabic-Indic digits -> ASCII (1 char -> 1 char, so offsets stay valid)
 _DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹", "0123456789" * 2)
@@ -86,7 +87,7 @@ class Entity:
     value: str
 
 
-def detect(text: str, use_llm: bool = False, use_presidio: bool = False) -> list[Entity]:
+def detect(text: str, use_llm: bool = False, use_presidio: bool = False, terms: list[str] | None = None) -> list[Entity]:
     norm, idx = normalize(text)
     norm = norm.translate(_DIGITS)
     taken = [False] * len(norm)
@@ -96,6 +97,13 @@ def detect(text: str, use_llm: bool = False, use_presidio: bool = False) -> list
         return Entity(etype, os_, oe, text[os_:oe])
 
     found: list[Entity] = []
+    # secrets and the client's own terms first: they win overlaps with the number patterns
+    for etype, ss, se in find_secrets(norm) + find_terms(norm, terms or []):
+        if any(taken[ss:se]):
+            continue
+        for i in range(ss, se):
+            taken[i] = True
+        found.append(ent(etype, ss, se))
     for etype, rx in PATTERNS:
         for m in rx.finditer(norm):
             s, e = m.span()

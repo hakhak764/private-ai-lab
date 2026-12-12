@@ -16,4 +16,8 @@ Rule: say only what has evidence here. Update this file whenever a number change
 | Generic tools miss Portuguese names | **Not allowed** | `docs/13`: Presidio-pt found 23/26 names on the PT set |
 | Portuguese detection | **Say only**: CPF/CNPJ and Brazilian phones are detected by rules; names/addresses rules leak 57% (17/30); relies on local-model layer that is unmeasured in Portuguese | `bench/pt_br_pii_v1.txt` (30 sentences: wide error bars) |
 | Difficulty router accuracy | **Say only** "88% on a 48-prompt author-written set" | `bench/run_router_bench.py` |
+| Secrets / API keys / passwords never go to the external model | **Say only**: detected by format and label rules and routed local (24/24 on the author's synthetic set; probes show misses: split/spaced keys, PINs, passwords in shell flags) | `docs/15` |
+| Client confidential terms protected | **Allowed with condition**: only terms the client lists (`TERMS_DIR`); code/contracts with no listed term and no secret are NOT detected | `docs/15` |
+| Model answers are checked | **Say only**: scanned for formats/terms; flagged, and redacted only for the external model's answers | `docs/15`, `tests/test_secrets_injection.py` |
+| Prompt-injection protection | **Not allowed as "protection"**; allowed: "literal injection phrases are flagged and kept off the external model" (13/16 attacks, 1/16 benign flagged on a 32-line set) | `bench/run_injection_bench.py` |
 | Customers, references, certifications, prices, legal wording | **Nothing exists in this repo** | Filled only by the owner / counsel |

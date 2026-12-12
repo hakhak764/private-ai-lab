@@ -1,7 +1,8 @@
 """Routing policy for the hybrid gateway.
 
 Order of decisions (first match wins) — privacy always beats cost/quality:
-  1. PII found (or the PII layer could not verify)  -> local   (never leaves the private model)
+  1. PII / secrets / client terms found (or the PII layer could not verify) -> local   (never leaves the private model)
+  1b. prompt-injection suspected                     -> local   (flagged in the audit log)
   2. client asked for mode="local"                   -> local
   3. frontier API not configured                     -> local
   3b. PII context layer (local LLM) not active       -> local   (fail-closed: rules alone miss ~60% of names)
@@ -64,7 +65,8 @@ def score_difficulty(prompt: str) -> tuple[int, list[str]]:
     return score, cues
 
 
-def decide(prompt: str, *, pii_found: bool, mode: str, frontier_ok: bool, pii_verified: bool = True) -> Decision:
+def decide(prompt: str, *, pii_found: bool, mode: str, frontier_ok: bool, pii_verified: bool = True,
+           injection: bool = False) -> Decision:
     score, cues = score_difficulty(prompt)
     difficulty = "hard" if score >= HARD_THRESHOLD else "easy"
 
@@ -73,6 +75,8 @@ def decide(prompt: str, *, pii_found: bool, mode: str, frontier_ok: bool, pii_ve
 
     if pii_found:
         return d("local", "pii_detected")
+    if injection:
+        return d("local", "injection_suspected")      # a suspected instruction-override never goes to the external model
     if mode == "local":
         return d("local", "client_requested_local")
     if not frontier_ok:
