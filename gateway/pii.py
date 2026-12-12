@@ -86,7 +86,7 @@ class Entity:
     value: str
 
 
-def detect(text: str, use_llm: bool = False) -> list[Entity]:
+def detect(text: str, use_llm: bool = False, use_presidio: bool = False) -> list[Entity]:
     norm, idx = normalize(text)
     norm = norm.translate(_DIGITS)
     taken = [False] * len(norm)
@@ -130,6 +130,12 @@ def detect(text: str, use_llm: bool = False) -> list[Entity]:
             # strong rule evidence is kept; weak (lexicon-only) evidence needs the model's confirmation
             rule_spans = [x for x in rule_spans if x[3] or confirmed(x[1], x[2])]
             rule_spans += [(t, s, e, True) for t, s, e in llm]
+    if use_presidio:
+        try:
+            from .presidio_layer import presidio_spans
+            rule_spans += [(t, s, e, True) for t, s, e in presidio_spans(norm)]
+        except Exception:
+            found.append(Entity("UNVERIFIED", 0, 0, ""))   # fail closed: enabled but not running
     for etype, s, e, _strong in sorted(rule_spans, key=lambda x: (x[1], -(x[2] - x[1]))):
         if any(taken[s:e]):
             continue
