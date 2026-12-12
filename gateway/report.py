@@ -24,7 +24,7 @@ from .audit import verify
 ALLOWED_FIELDS = {
     "seq", "ts", "prev", "hash", "client", "route", "reason", "model", "pii_types", "difficulty",
     "difficulty_score", "difficulty_cues", "fell_back", "usage", "egress", "prompt_hmac", "prompt_chars",
-    "latency_ms", "status", "event", "source_ip",
+    "latency_ms", "status", "event", "source_ip", "injection", "output_flags", "output_redacted",
 }
 
 
@@ -57,6 +57,9 @@ def analyse(path: str | Path, key: bytes | None, anchor: str | None = None) -> d
         "chats": len(chats), "routes": Counter(e["route"] for e in chats),
         "reasons": Counter(e["reason"] for e in chats),
         "pii_types": Counter(t for e in pii_reqs for t in e["pii_types"]),
+        "output_flags": Counter(t for e in chats for t in e.get("output_flags", [])),
+        "injection": sum(1 for e in chats if e.get("injection")),
+        "output_redacted": sum(1 for e in chats if e.get("output_redacted")),
         "pii_requests": len(pii_reqs), "pii_local": sum(1 for e in pii_reqs if e["route"] == "local"),
         "frontier": len(frontier), "attempted": len(attempted),
         "fallbacks": sum(1 for e in chats if e.get("fell_back")),
@@ -87,7 +90,11 @@ def render(a: dict, title: str = "Private AI Gateway — Proof Report", source: 
     L += [f"| {r} | {c} |" for r, c in a["reasons"].most_common()]
     L += ["", "## Sensitive data", "",
           f"- Requests containing detected personal data: **{a['pii_requests']}** — kept on the private model: **{a['pii_local']} ({pct:.0f}%)**",
-          "- Types detected: " + (", ".join(f"{t} ×{c}" for t, c in a["pii_types"].most_common()) or "none")]
+          "- Types detected: " + (", ".join(f"{t} ×{c}" for t, c in a["pii_types"].most_common()) or "none"),
+          f"- Prompt-injection suspected (kept off the external model by default): **{a['injection']}**",
+          "- Flags found in model answers (rules only; flagged, and redacted only for secrets/terms from the external model): "
+          + (", ".join(f"{t} ×{c}" for t, c in a["output_flags"].most_common()) or "none")
+          + f"; answers redacted: {a['output_redacted']}"]
     L += ["", "## What went to the external model", "",
           f"- External calls attempted: **{a['attempted']}** — answered by the external model: {a['frontier']}; failed and answered by the private model instead: {a['fallbacks']}",
           f"- Text volume sent (after redaction, failed attempts included): {a['egress_chars']} characters; tokens in/out: {a['tok_in']} / {a['tok_out']}",

@@ -31,6 +31,8 @@ Period: 2026-12-12 11:02:10 UTC → 2026-12-12 11:02:10 UTC  ·  log entries: 14
 
 - Requests containing detected personal data: **8** — kept on the private model: **8 (100%)**
 - Types detected: PHONE ×4, PER ×2, LOC ×1, NATID ×1, CPF ×1, IBAN ×1, EMAIL ×1
+- Prompt-injection suspected (kept off the external model by default): **0**
+- Flags found in model answers (rules only; flagged, and redacted only for secrets/terms from the external model): none; answers redacted: 0
 
 ## What went to the external model
 

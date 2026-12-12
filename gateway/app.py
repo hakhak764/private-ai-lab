@@ -24,12 +24,17 @@ from pydantic import BaseModel, Field
 from .audit import AuditLog, fingerprint, load_key
 from .pii import detect, redact
 from .router import decide
+from .secrets import load_terms
+from .injection import injection_suspected
 
 OLLAMA_URL = os.getenv("OLLAMA_URL", "http://127.0.0.1:11434")
 LOCAL_MODEL = os.getenv("LOCAL_MODEL", "qwen3:8b")
 FRONTIER_MODEL = os.getenv("FRONTIER_MODEL", "claude-sonnet-5-5")
 KEYS_FILE = Path(os.getenv("KEYS_FILE", "keys.json"))
 AUDIT_FILE = os.getenv("AUDIT_FILE", "audit/audit.jsonl")
+INJECTION_CHECK = os.getenv("INJECTION_CHECK", "1") == "1"
+INJECTION_BLOCK_FRONTIER = os.getenv("INJECTION_BLOCK_FRONTIER", "1") == "1"
+OUTPUT_SCAN = os.getenv("OUTPUT_SCAN", "1") == "1"
 PII_PRESIDIO = os.getenv("PII_PRESIDIO", "0") == "1"  # optional extra PER/LOC layer (gateway/presidio_layer.py)
 PII_LLM = os.getenv("PII_LLM", "0") == "1"  # enable the local-LLM context layer for names/places
 # Fail-closed: without the context layer, names/places are mostly invisible, so nothing may leave the machine.
@@ -165,11 +170,13 @@ async def chat(body: ChatIn, request: Request, authorization: str | None = Heade
         raise HTTPException(429, "rate limit exceeded")
     t0 = time.perf_counter()
     # detection can call the local LLM (seconds): keep it off the event loop so other clients are not frozen
-    entities = await asyncio.to_thread(detect, body.prompt, PII_LLM, PII_PRESIDIO)
-    pii_types = sorted({e.type for e in entities})
+    terms = load_terms(client)                      # this client's confidential terms (TERMS_DIR), re-read when the file changes
+    entities = await asyncio.to_thread(detect, body.prompt, PII_LLM, PII_PRESIDIO, terms)
+    pii_types = sorted({e.type for e in entities})   # includes SECRET and TERM: routed exactly like PII
+    injection = INJECTION_CHECK and injection_suspected(body.prompt)
     decision = decide(body.prompt, pii_found=bool(pii_types), mode=body.mode,
                       frontier_ok=bool(os.getenv("ANTHROPIC_API_KEY")),
-                      pii_verified=PII_LLM or not REQUIRE_PII_LLM)
+                      pii_verified=PII_LLM or not REQUIRE_PII_LLM, injection=injection and INJECTION_BLOCK_FRONTIER)
     route, reason = decision.route, decision.reason
     if DIFFICULTY_LLM and reason == "easy_stays_local" and await _llm_says_hard(body.prompt):
         route, reason = "frontier", "hard_by_llm_triage"   # only reachable when PII-free and frontier is allowed
@@ -195,6 +202,22 @@ async def chat(body: ChatIn, request: Request, authorization: str | None = Heade
     except Exception as exc:  # upstream failure is logged, then reported
         status = f"error:{type(exc).__name__}"
 
+    # output side: scan the answer (rules only, no model call). Local answers legitimately repeat the user's own data,
+    # so they are only flagged; an answer from the EXTERNAL model is redacted for secrets/client terms, which
+    # cannot be legitimate there because the prompt that produced it contained none.
+    output_flags, redacted_out = [], False
+    if status == "ok" and OUTPUT_SCAN and answer:
+        out_ents = await asyncio.to_thread(detect, answer, False, False, terms)
+        output_flags = sorted({e.type for e in out_ents})
+        if route == "frontier" and not fell_back:
+            bad = [e for e in out_ents if e.type in ("SECRET", "TERM")]
+            if bad:
+                answer, _ = redact(answer, False, bad)
+                redacted_out = True
+        for f in output_flags:
+            counters[f"output_flag:{f}"] += 1
+    if injection:
+        counters["event:injection_suspected"] += 1
     counters[f"route:{route}"] += 1
     counters[f"reason:{reason}"] += 1
     audit_id = audit.append(
@@ -206,9 +229,10 @@ async def chat(body: ChatIn, request: Request, authorization: str | None = Heade
         prompt_hmac=fingerprint(body.prompt, audit.key),
         prompt_chars=len(body.prompt),
         latency_ms=round((time.perf_counter() - t0) * 1000),
-        status=status,
+        status=status, injection=injection, output_flags=output_flags, output_redacted=redacted_out,
     )
     if status != "ok":
         raise HTTPException(502, f"upstream model failed ({status}); audit {audit_id[:12]}")
     return {"answer": answer, "route": route, "reason": reason, "difficulty": decision.difficulty,
-            "pii_detected": pii_types, "audit_id": audit_id[:12]}
+            "pii_detected": pii_types, "injection_suspected": injection,
+            "output_flags": output_flags, "output_redacted": redacted_out, "audit_id": audit_id[:12]}

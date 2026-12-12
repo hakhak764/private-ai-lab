@@ -9,7 +9,7 @@
 
 ## What you get
 1. **A gateway in your own environment** (your cloud region, your VM or on-premises). One API for staff and applications.
-2. **A private model for everything sensitive.** If personal or confidential data is detected — or the detector cannot be sure — the request is answered on your infrastructure and nothing leaves.
+2. **A private model for everything sensitive.** If personal data, secrets (keys, passwords) or terms the client has listed are detected — or the detector cannot be sure — the request is answered on your infrastructure and nothing leaves.
 3. **Frontier models only for hard, non-sensitive work**, after redaction, and only when you enable it. Off by default.
 4. **Fail-closed by design.** If the context layer that finds names and places is down, nothing is sent out.
 5. **A proof report you can re-check yourself**, produced from a tamper-evident log: what stayed private, what left (a keyed fingerprint and size of every external payload), and machine-checked invariants such as "no request containing personal data was sent externally". **If** the client keeps the anchor (a short hash) outside the server and the audit key stays out of the operator's hands, rewriting or deleting history becomes detectable; without that, it is not guaranteed.
