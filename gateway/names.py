@@ -30,6 +30,65 @@ yasmine yasmina doaa rahma chaima shaima ghada maha nadia hiba hala hessa hanane
 dana rawan sawsan abir farah lobna ines olfa ons salwa
 """.split())
 
+
+# ---- Tunisia-first additions (v0.6). Generic first names / family names / places from general knowledge. ----
+TN_FIRST_AR = set("""
+وسيم هاجر بشير مروان منجي لطفي معز رامي ماهر وحيد سفيان حاتم شكري ثريا سيرين صابرين فارس لسعد الهادي هادي حبيب
+الحبيب منصف المنصف منذر المنذر نادر ناجي نجيب نوفل رضا رضوان رمزي رفيق رشدي صابر صادق صبحي طاهر الطاهر الطيب
+عبدالحميد عبدالسلام عبدالباسط عبدالوهاب عبدالستار عبدالجليل عادل أنيس انيس أيمن أسامة أسامه حمدي حسام جلال جليل
+جوهر خير الدين زهير سامية سهام سمية سلوى سناء حسناء نهى نهال نسرين نجاة نجوى نوال نورهان نوهة ألفة الفة أنس
+مريم مبروكة منية مونية منال مها جيهان جهان إيمان ايمان إكرام اكرام حنان هناء هيفاء هالة هدية دلال دليلة ضحى
+شيرين شهرزاد بشرى بسمة عواطف أميرة اميرة أماني اماني آمال امال عفاف عبير وداد وصال وفاء ريم رجاء رحاب ربى رباب
+لمياء لطيفة ليلى لبنى كوثر خديجة غفران غادة آمنة إلهام الهام فتحية فاطمة فاتن فائزة زهرة سعيدة صبرة
+وسام رياض الرياض سامر سمير شاكر شمس الدين صلاح الدين سيف الدين عز الدين نبيل نزار هشام هيثم وجدي ياسين
+""".split())
+TN_FIRST_LAT = set("""
+wissem wissam hajer bechir bachir brahim mongi monji lotfi lotfy moez maher wahid sofiene sofien sofian slim
+hedi habib mounir moncef mondher nader naceur najib naoufel nawfel ramzi rafik ridha redha riadh rochdi sabri sadok sahbi
+seifeddine slah tahar taieb taoufik wajdi zouhair adnen anouar chedly dhia jawher jalel jelel khaireddine mejdi majdi
+marouen marouane oussama oussema ramy sirine syrine sabrine sabrina sarra samia sihem souhir saida sabra rihab rabeb
+raja rahma nesrine najet najoua nawel neila nourhene nouha mabrouka monia mouna jihene jihen ikram hajer hanen hanene
+hela hedia faten faiza dorra dalila dhouha cyrine chahrazed besma basma awatef amira amani alia afef wided wissal
+yosra zohra lamia latifa kaouther kawther ghofrane emna ehsen houssem hassen hatem haythem kais kaies kamel lassaad
+lazhar chokri choukri souheil soufiene hamdi hamdy fedi walid zakaria lilia lobna marwa mayssa maissa mehrez mohsen
+nabila noura nedra nejiba rabaa rim rym sondes sondos takoua thouraya yasmina yosr imed iheb ismail kheireddine
+wafa sirine hichem hichem sadok moslem
+""".split())
+# nouns that are also first names: standalone they are NOT flagged (too many harmless uses); with a title / cue /
+# family name next to them they are.
+AMBIG_AR = {"سعيد", "كريم", "نور", "نوره", "أمل", "امل", "فرح", "جميلة", "رحمة", "بشرى", "هدى", "وفاء", "جنى", "حسن",
+            "ربى", "منى", "سعد", "سعاد", "صالح", "رشيد", "عادل", "كمال", "جمال", "نبيل", "هادي", "الهادي", "طاهر", "الطاهر",
+            "الطيب", "صادق", "ناجي", "نجيب", "حبيب", "الحبيب", "ربيع", "سمير", "شاكر", "صابر", "رضا"}
+SURNAMES_LAT = set("""
+trabelsi jebali mejri gharbi bouazizi chaouch ferchichi haddad hammami khelifi mansouri sassi zouari belhadj bouslama
+chebbi ayari karray dridi kallel jlassi ouertani ayadi jaziri gasmi mhiri slimani khemiri mabrouk saidi ferjani oueslati
+mrabet nefzi bouzid bejaoui brahmi gharsallah kchaou ghannouchi bourguiba laabidi ghozzi mekki cherni hamrouni
+""".split())
+SURNAMES_AR = set("""
+الطرابلسي الجبالي الغنوشي بورقيبة المرزوقي الشابي العياري الزواري الغربي الحداد الهمامي الخليفي المنصوري الساسي بلحاج
+بوسلامة الشرفي الفرشيشي الزيتوني المهيري التليلي الماجري الجلاصي الورتاني الدريدي الكعبي الورغي النفزي القروي
+الهادفي الرياحي العبيدي المسعودي المرابط بوعزيزي العكرمي الغضبان الغزواني الحجلاوي السالمي الجبالي
+""".split())
+TN_PLACES_AR = [
+    "تونس العاصمة", "ولاية تونس", "بن عروس", "حمام الأنف", "حمام الانف", "حمام سوسة", "حمام الشط", "حمام الغزاز", "باب سعدون", "باب بحر", "باب سويقة",
+    "سيدي بوسعيد", "سيدي بوزيد", "سيدي بوعلي", "حلق الوادي", "المرسى", "قرطاج", "باردو", "رادس", "أريانة", "اريانة", "منوبة", "المنزه",
+    "المنار", "النصر", "المروج", "التضامن", "الخضراء", "الكرم", "العوينة", "الوردية", "الزهور", "الشرقية", "الحمامات", "نابل", "قليبية",
+    "سوسة", "المنستير", "المهدية", "مساكن", "قصر هلال", "المكنين", "صفاقس", "قابس", "قفصة", "توزر", "قبلي", "مدنين", "تطاوين",
+    "جرجيس", "جربة", "حومة السوق", "القيروان", "القصرين", "سليانة", "الكاف", "جندوبة", "باجة", "بنزرت", "زغوان", "طبرقة",
+    "عين دراهم", "منزل بورقيبة", "منزل تميم", "الهوارية", "قرمبالية", "بوسالم", "ماطر", "الفحص", "تستور", "دقة", "سبيطلة", "فريانة",
+]
+TN_PLACES_LAT = [
+    "tunis", "ariana", "ben arous", "manouba", "la marsa", "marsa", "carthage", "sidi bou said", "sidi bou saïd", "le bardo", "bardo",
+    "la goulette", "goulette", "mégrine", "megrine", "radès", "rades", "hammam lif", "hammam sousse", "hammam chott", "el menzah",
+    "menzah", "el manar", "manar", "ennasr", "el mourouj", "mourouj", "ettadhamen", "ettahrir", "lafayette", "mutuelleville",
+    "montplaisir", "berges du lac", "les berges du lac", "lac 1", "lac 2", "la soukra", "soukra", "raoued", "le kram", "kram",
+    "gammarth", "el aouina", "aouina", "bab saadoun", "bab bhar", "bab souika", "sousse", "monastir", "mahdia", "msaken",
+    "ksar hellal", "moknine", "sfax", "gabes", "gabès", "gafsa", "tozeur", "kebili", "kébili", "medenine", "médenine", "tataouine",
+    "zarzis", "djerba", "houmt souk", "kairouan", "kasserine", "sidi bouzid", "siliana", "le kef", "jendouba", "beja", "béja",
+    "bizerte", "nabeul", "hammamet", "kelibia", "korba", "zaghouan", "tabarka", "ain draham", "mateur", "menzel bourguiba",
+    "menzel temime", "akouda", "port el kantaoui", "kantaoui", "la manouba", "el ouardia", "ezzahra", "borj cedria", "mornag",
+]
+
 AR_TITLES = r"(?:أم|ام|أبو|ابو|أبي|الدكتور|دكتور|د\.|الأستاذ|الاستاذ|أستاذ|استاذ|أستاذة|استاذة|المهندس|مهندس|م\.|" \
             r"السيد|السيدة|المدام|مدام|الشيخ|شيخ|الحاج|حاج|عم|عمي|خالتي|خالي|سي|خيّا|خيا|الكليان|الحريف|العميل|العميلة|المريض|المريضة)"
 LAT_TITLES = r"(?:Mr|Mrs|Ms|Mme|Mlle|M|Dr|Eng|Maître|Maitre|Me|Sheikh|Sh|Prof|Madame|Monsieur)\.?"
@@ -47,9 +106,13 @@ alexandria mansoura beirut amman damascus aleppo baghdad tunis sfax sousse nabeu
 djerba hammamet casablanca rabat fes fez marrakech tangier agadir algiers oran
 """.split())
 
-AR_LOC_CUES = r"(?:حي|شارع|نهج|مدينة|مستشفى|مصحة|عمارة|برج|طريق|ساحة|منطقة|مجمع|فيلا|ڤيلا)"
+FIRST_AR |= TN_FIRST_AR
+FIRST_LAT |= TN_FIRST_LAT
+CITIES_AR |= {w for w in TN_PLACES_AR if " " not in w}
+
+AR_LOC_CUES = r"(?:حي|شارع|نهج|مدينة|مستشفى|مصحة|عيادة|عمارة|برج|طريق|ساحة|منطقة|مجمع|فيلا|ڤيلا|ولاية|معتمدية|ضاحية|مدرسة|جامعة|معهد|كلية|وكالة|فرع)"
 LAT_LOC_CUES = r"(?:rue|avenue|av\.|boulevard|bd|street|st\.|road|villa|apt\.?|apartment|building|tower|" \
-               r"résidence|residence|cité|cite|bloc|zone|quartier|corniche)"
+               r"résidence|residence|cité|cite|bloc|zone|quartier|corniche|lotissement|immeuble|hôpital|hopital|clinique|route|gouvernorat|délégation|impasse|nahj)"
 
 AR_WORD = "[\u0621-\u065F\u0670-\u06D3\u0640]+"  # letters + diacritics (shadda, harakat) + tatweel
 LAT_CAP = r"[A-Z][a-zà-ÿ'\-]+"
@@ -127,4 +190,106 @@ def find_names_locations(text: str):
     for m in re.finditer(r"\b([A-Za-z]+)\b", text):
         if m.group(1).lower() in CITIES_LAT:
             spans.append(("LOC", m.start(), m.end(), False))
+
+    # --- v0.6 (Tunisia-first): explicit name cues, kinship cues, surnames, place lexicons ---------------------
+    _extra_rules(text, toks, spans)
+    # standalone ambiguous first names (common words too) are not evidence on their own
+    spans = [x for x in spans if not (x[0] == "PER" and _ambiguous_only(text[x[1]:x[2]]))]
     return spans
+
+
+# ---------------------------------------------------------------------------------------------------------
+_EXPL_AR = r"(?:اسمي|إسمي|اسمه|اسمها|الاسم|باسم)"
+_KIN_AR = (r"(?:الأخ|الاخ|الأخت|الاخت|أخي|اخي|أختي|اختي|بنتي|ولدي|زوجي|زوجتي|خويا|صاحبي|صديقي|جاري|زميلي|زميلتي|"
+           r"كلم|كلّم|كلمو|اتصل ب|اتصلي ب|عيطلي ع|عيط ل|عيطلي)")
+_CUE_LAT_I = (r"(?i:je m'appelle|je suis|mon nom est|my name is|i am|c'est|appel(?:le|ez|er)|contact(?:ez|e|er)?|joindre|"
+              r"pr[ée]venir|dites à|envoy(?:ez|er) à|livrer à|ya|khouya|khoya|khouy|3am|3ayet(?:li)?(?: l)?|kallem|kellem|"
+              r"9olli|9ollou|ba3ath(?:li)?|nkallem|nkellem|nheb nkallem|merci d'appeler|prière de contacter)")
+_CUE_LAT_S = r"(?:Si|Sidi|Hajj|Hajja|Moulay|Bent|Bint|Bin|M\.|Mme|Mlle|Dr|Me)"
+_NOT_NAME_LAT = {"Tunisie", "Tunisien", "Tunisienne", "Tunis", "Monsieur", "Madame", "Merci", "Bonjour", "Salut", "Lundi",
+                 "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche", "Janvier", "Février", "Mars", "Avril", "Mai",
+                 "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre", "Noël", "Python", "Java", "Excel",
+                 "Word", "Google", "Windows", "Linux", "Docker", "Paris", "France", "Allemagne", "Ramadan", "Aïd", "Ok", "Oui",
+                 "Non", "Je", "Il", "Elle", "Nous", "Vous", "Le", "La", "Les", "Un", "Une", "Mon", "Ma", "Mes", "Quel", "Quelle"}
+_PLACE_RX = None
+
+
+def _place_rx():
+    global _PLACE_RX
+    if _PLACE_RX is None:
+        lat = sorted(TN_PLACES_LAT, key=len, reverse=True)
+        ar = sorted([w for w in TN_PLACES_AR if " " in w], key=len, reverse=True)
+        never = re.compile(r"(?!)")   # empty lexicon (e.g. in ablation tests) must not produce an empty-alternation match
+        _PLACE_RX = (
+            re.compile(r"(?<![\w'])(?:" + "|".join(re.escape(x) for x in lat) + r")(?:\s+\d{1,2})?(?![\w])", re.I) if lat else never,
+            re.compile(r"(?<![ء-ي])[وبلف]?(?:" + "|".join(re.escape(x) for x in ar) + r")(?![ء-ي])") if ar else never,
+        )
+    return _PLACE_RX
+
+
+def _extra_rules(text, toks, spans):
+    # 1. Arabic explicit name cue: "اسمي X Y"
+    for m in re.finditer(r"(?<![ء-ي])" + _EXPL_AR + r"\s+(" + AR_WORD + r"(?:\s+" + AR_WORD + r"){0,2})", text):
+        name, start = m.group(1), m.start(1)
+        words = name.split()
+        keep = []
+        for w in words:
+            if w in _STOP_AR or w in CITIES_AR:
+                break
+            keep.append(w)
+        if keep:
+            spans.append(("PER", start, start + len(" ".join(keep)), True))
+    # 2. kinship / "call X" cue followed by a name-shaped pair: word + (ال-word | بن word)
+    for m in re.finditer(r"(?<![ء-ي])" + _KIN_AR + r"\s+(" + AR_WORD + r"\s+(?:ال" + AR_WORD[1:-1] +
+                         r"+|بن\s+" + AR_WORD + r"|بنت\s+" + AR_WORD + r"))", text):
+        first = m.group(1).split()[0]
+        if first in _STOP_AR or first in CITIES_AR:
+            continue
+        spans.append(("PER", m.start(1), m.end(1), True))
+    # 3. Latin explicit cue + capitalised name (1-3 words)
+    name = LAT_CAP + r"(?:\s+(?:" + LAT_PARTICLES + r"\s+)?" + LAT_CAP + r"){0,2}"
+    for rx in (re.compile(r"\b" + _CUE_LAT_I + r"\s+(" + name + r")"), re.compile(r"\b" + _CUE_LAT_S + r"\s+(" + name + r")")):
+        for m in rx.finditer(text):
+            words = m.group(1).split()
+            if words[0] in _NOT_NAME_LAT or words[0].lower() in CITIES_LAT:
+                continue
+            keep = []
+            for w in words:
+                if w in _NOT_NAME_LAT:
+                    break
+                keep.append(w)
+            if keep:
+                spans.append(("PER", m.start(1), m.start(1) + len(" ".join(keep)), True))
+    # 4. Ben / Bent / Bou / Ould + Capitalised (family-name pattern), unless it is a place such as "Ben Arous"
+    for m in re.finditer(r"\b(?:Ben|Bent|Ould|Ait)\s+" + LAT_CAP, text):
+        if m.group(0).lower() in TN_PLACES_LAT:
+            continue
+        spans.append(("PER", m.start(), m.end(), True))
+    # 5. surname lexicons (weak: a surname alone is not enough on its own to be sure, but it is sensitive)
+    for m in re.finditer(r"\b([A-Za-z][a-zà-ÿ]+)\b", text):
+        if m.group(1).lower() in SURNAMES_LAT:
+            spans.append(("PER", m.start(), m.end(), False))
+    for s_, e_, w in toks:
+        base, off = _strip_prefix(w)
+        if base in SURNAMES_AR:
+            spans.append(("PER", s_ + off, e_, False))
+    # 6. multi-word / numbered place names (Latin and Arabic)
+    rx_lat, rx_ar = _place_rx()
+    for m in rx_lat.finditer(text):
+        spans.append(("LOC", m.start(), m.end(), False))
+    for m in rx_ar.finditer(text):
+        a = m.start() + (1 if text[m.start()] in "وبلف" and text[m.start():m.end()] not in TN_PLACES_AR and
+                         text[m.start() + 1:m.end()] in TN_PLACES_AR else 0)
+        spans.append(("LOC", a, m.end(), False))
+
+
+def _ambiguous_only(span: str) -> bool:
+    """True for a PER span that starts with a common-word first name ('سعيد', 'نور') and is not backed by a title/cue
+    (those spans start with the title word) nor by a known family name right after it ('نور القمر' = moonlight)."""
+    toks = span.split()
+    base, _ = _strip_prefix(toks[0]) if toks else ("", 0)
+    if base not in AMBIG_AR:
+        return False
+    if len(toks) > 1 and (toks[1] in SURNAMES_AR or toks[1] in ("بن", "بنت", "ابن")):
+        return False
+    return True

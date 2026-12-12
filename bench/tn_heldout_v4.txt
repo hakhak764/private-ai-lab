@@ -1,0 +1,111 @@
+# HELD-OUT test set v4 (Tunisia-first) — written in ONE pass BEFORE any rule was changed for it; rules are developed on a different file (tn_dev.txt).
+# 100% synthetic (fabricated names/numbers). Mixed Tunisian Arabic (Arabic script), Arabizi, French and code-switching.
+# Types: PER LOC PHONE NATID(CIN) IBAN(RIB/IBAN) TAXID(matricule fiscal). Clean lines at the end include trap words.
+عيطلي ع [PHONE:98 765 432] وقلو يستنى
+الكليان [PER:وسيم الشرفي] يحب يبدل العنوان متاعو
+باعثلي الفاتورة على [LOC:نهج الحبيب بورقيبة، سوسة]
+نحب نحجز موعد لـ [PER:هاجر بن يوسف] يوم الخميس
+رقم بطاقة التعريف متاع [PER:بشير الغضبان] هو [NATID:07654321]
+التوصيل لـ [LOC:المنزه 9] قبل العشية
+[PER:مروان العكرمي] ما جاوبش على الميساج
+الحساب [IBAN:TN59 1000 6035 1835 9847 8831] باسم [PER:سيرين الفرشيشي]
+ساكن في [LOC:حي التضامن] بالعاصمة
+كلم [PER:لطفي الزواري] على [PHONE:+216 22 345 678]
+الشركة عندها المعرف الجبائي [TAXID:1234567/A/M/000]
+مدام [PER:نهى بوقرة] قالت الطلبية وصلت ناقصة
+[PER:فارس الشابي] يحب يستخلص الفاتورة عن طريق RIB [IBAN:08 006 0123456789012 34]
+الدار في [LOC:الحمامات الجنوبية] قريب من الجامع
+ابعث الوصل لـ [PER:منجي] الله يرحم والديك
+عندي موعد في [LOC:مصحة الدار بالمرسى] مع [PER:الدكتورة جيهان الغزواني]
+[PER:رامي حداد] ولد [PER:الحبيب] يستنى في [LOC:باب سعدون]
+بنتي [PER:كوثر] تقرا في [LOC:قفصة]
+تبعث الكولي لـ [PER:معز الورتاني] نهج [LOC:الجمهورية، صفاقس]
+نحب نبدل نمرو [PHONE:55 123 456] متاع [PER:عبد الحميد]
+3ayetli [PER:Wissem] 3la [PHONE:22 456 789] barcha mara
+el client [PER:Hajer Ben Youssef] mouch raDya 3al service
+famma moushkla m3a el commande mta3 [PER:Bechir Gharbi] fi [LOC:Lac 2]
+nheb nbaddel adresse mta3 [PER:Zeineb Mejri], taw sakna fi [LOC:Ennasr]
+ba3athli [PER:Ramzi] el facture 3la [EMAIL:ramzi.haddad@gmail.com]
+CIN mta3 [PER:Marouen] houwa [NATID:09876543], 3ayet lih
+el madame [PER:Nourhene Chebbi] sakna fi [LOC:Ben Arous]
+Si [PER:Taoufik] 9alli yjib el flous lyoum
+Sidi [PER:Brahim] yestanna fi [LOC:Kasserine]
+khoya [PER:Hichem Bouslama] 7ab ya3ref wa9tech yousel
+bent [PER:Amani] mrid, ma9a3dech fi [LOC:Jendouba]
+Bonjour, je suis [PER:Slim Gharbi], mon CIN est [NATID:07654321]
+Livrer à la [LOC:Cité Ennasr 2, Ariana] avant vendredi
+Merci d'appeler Mme [PER:Sabrine Mansouri] au [PHONE:+216 71 234 567]
+Le patient [PER:Haythem Ouertani] est suivi à l'[LOC:hôpital Charles Nicolle]
+Mon RIB est [IBAN:TN59 0801 2000 1234 5678 9012] merci de virer
+Contactez M. [PER:Fedi Khelifi] chez [LOC:Mutuelleville] demain
+Veuillez envoyer le contrat à [PER:Jihene Belhadj], [LOC:12 rue de Marseille, Tunis]
+Je m'appelle [PER:Moez Sassi] et j'habite à [LOC:La Marsa]
+Mon matricule fiscal est [TAXID:7654321/B/P/000]
+La commande de [PER:Najet Hammami] est bloquée à [LOC:Radès]
+Appelle [PER:Karim] sur le [PHONE:96 111 222] stp
+Cher Monsieur [PER:Mourad Jebali], votre dossier à [LOC:Kairouan] est complet
+La société [PER:Olfa Ayari] est domiciliée à [LOC:Berges du Lac 1]
+Il faut contacter [PER:Souhir Trabelsi] qui travaille à [LOC:Sfax]
+Rendez-vous chez [PER:Dr Yassine Zouari] à [LOC:Carthage Byrsa] lundi
+M. [PER:Anis Mabrouk] a laissé son numéro [PHONE:20 333 444]
+Mme [PER:Rym Bouazizi] habite [LOC:rue Ibn Khaldoun, Sousse]
+Envoyez le colis à [PER:Hamdi Chaouch], [LOC:Cité Olympique, Tunis]
+Le client [PER:Imed Ben Ammar] demande un remboursement de sa facture
+Ma collègue [PER:Wided] sera absente jusqu'à lundi
+أنا [PER:نزار بن عمار] من [LOC:سيدي بوزيد] نحب نسأل على الملف
+[PER:الأستاذ منير الدريدي] حاب يحدد جلسة
+نحب نسجل بنتي [PER:ريم الهمامي] في المدرسة بـ [LOC:المروج]
+أخي [PER:ماهر الكعبي] يخدم في [LOC:تطاوين]
+المريضة [PER:جميلة بوعزيزي] داخلة لـ [LOC:مستشفى الرابطة]
+خالتي [PER:مبروكة] عايشة في [LOC:نابل]
+الخدمة في [LOC:الكرم] مع [PER:السيد سفيان المرابط]
+باعث لي مكتوب على [LOC:شارع الحرية، بنزرت]
+تحب تتصل بـ [PER:رجاء الحجلاوي]؟ نمرتها [PHONE:99 888 777]
+سلم الطرد لـ [PER:كمال الجلاصي] في [LOC:القصرين]
+[PER:وحيد السالمي] ساكن في [LOC:الكاف] وعنده كارت [CARD:4111 1111 1111 1111]
+نحب نبعث فلوس لـ [PER:سعيدة] على الحساب [IBAN:TN59 1000 6035 1835 9847 8831]
+الكليانة [PER:آمال العبيدي] حاضرة في [LOC:زغوان]
+[PER:بلال الرياحي] وصل لـ [LOC:رادس] الصباح
+سجلنا العميل [PER:حاتم النفزي] بالمعرف [TAXID:1122334/C/M/000]
+نحب ننقل الخط لـ [PHONE:+216 52 111 333] متاع [PER:إلهام]
+[PER:عادل القروي] قال لازم نبعثو الدوسي لـ [LOC:تونس العاصمة]
+الدكتور [PER:نبيل الورغي] عندو عيادة في [LOC:جربة]
+بطاقة التعريف عدد [NATID:11223344] متاع [PER:ثريا]
+ما تنساش تحكي مع [PER:شكري الهادفي] في [LOC:باجة]
+الأخ [PER:لسعد الجبالي] جاني لـ [LOC:مدنين]
+[PER:ياسمين المسعودي] بعثت الوصل من [LOC:توزر]
+Salut, c'est [PER:Chaima] de [LOC:Monastir], j'ai un souci avec ma ligne
+nrodd 3lik ghodwa, [PER:Skander] w [PER:Oussema] m3ayyetin lik
+m3allem [PER:Fathi] saken fi [LOC:Hammam Lif] ya3ref el 7kéya
+el commande mta3 [PER:Dhia] t3adet l [LOC:Msaken]
+[PER:Kaouther Dridi] derrat el virement fi [LOC:Mahdia]
+ya [PER:Sofiene], jib el dossier mta3 [PER:Raja Hammami] men [LOC:Gabès]
+Le dossier de [PER:Latifa Khlif] doit partir pour [LOC:Zaghouan]
+Contact [PER:Rached] : [PHONE:+21650123456]
+J'ai croisé [PER:Hatem Ben Salah] à [LOC:Hammam Sousse] hier
+Prière de contacter [PER:Mabrouka Saidi] au [PHONE:73 456 789]
+Appelez Si [PER:Lotfi] avant midi, il est à [LOC:Le Kef]
+La cliente [PER:Dalila Ferjani] se trouve à [LOC:Kelibia]
+Adresse de livraison: [LOC:Lotissement Ennour, Mégrine]
+Le contrat de [PER:Walid Kallel] expire demain
+J'ai rencontré [PER:Ghofrane] à la [LOC:Goulette]
+Quelle est la différence entre un index B-tree et un index hash ?
+اشرح لي الفرق بين TCP و UDP
+Quelle est la capitale de la Tunisie et sa population approximative ?
+شنوة معنى كلمة خوارزمية؟
+Écris un poème court sur la mer
+أنا سعيد برشا بالخدمة متاعكم
+نور الشمس يدخل من الشباك الصباح
+Peux-tu m'expliquer comment calculer des intérêts composés ?
+نحب نعرف كيفاش نحسب الضريبة على القيمة المضافة
+nheb nafhem chnowa el far9 bin crédit w leasing
+Traduis « bonne journée » en anglais et en arabe
+Salem, kifech ynajem el IA yjaweb 3la el questions?
+Donne-moi trois idées de nom pour un café
+كيفاش نكتب سيرة ذاتية قوية؟
+Quel est le meilleur moment pour visiter Djerba ?
+الشرح متاع السبعة وسبعين قانون الجبائي
+Résume les principaux points de la révolution industrielle
+أمل في تحسين الخدمة، شنوة رأيك؟
+Explique le principe de la photosynthèse
+Combien de temps faut-il pour aller de Tunis à Sfax en train ?

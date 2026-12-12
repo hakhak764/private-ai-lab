@@ -10,7 +10,9 @@ Rule: say only what has evidence here. Update this file whenever a number change
 | Tail deletion / rewrite is detected "even if the operator tries" | **Only with condition** | Only if the client stores the anchor **off the server** and the key is not given to the operator. Without that, the operator who holds the key and the file can rewrite history |
 | Fail-closed when the name/place layer is down | **Allowed** | tests; frontier is disabled while the LLM layer is inactive (`REQUIRE_PII_LLM=1`) |
 | Leak rate 0% / "99% detection" | **Not allowed generally** | 99% / 0 of 111 is rules + `qwen3:8b` on the author's synthetic v3 set (`docs/09`). Not measured with the server model `qwen2.5:0.5b` |
-| Rules-only detection of Arabic names/places | **Weak, say so** | v3: 57% overall, leak 13% (`docs/13`); identifiers (phone/ID/IBAN/card) 100% on v3 |
+| Rules-only detection of Arabic names/places | **Weak, say so** | v3: 66% overall, leak 7% after v0.6 (was 57% / 13%, `docs/13`, `docs/16`); identifiers (phone/ID/IBAN/card) 100% on v3 |
+| Tunisian name/place detection (rules v0.6) | **Say only**: "on names outside our lexicons, rules alone found 46% of entities and missed 41% of sensitive sentences (synthetic probe, 39 lines)"; **never** quote the 98% v4 figure (inflated, author-written overlap); lexicon names/places and client term lists do much better | `docs/16` |
+| Tunisian IDs | **Allowed**: CIN (8 digits), +216 phones, TN IBAN/RIB and matricule fiscal are detected by format rules (100% on the author's sets) | `docs/16`, `tests/test_tunisia_rules.py` |
 | Detection with optional Presidio layer | **Say only**: v3 78% recall / 5% leak, v2 75% / 4%, PT 83% / 3% (synthetic, small); false alarms rise (v3 15/40); memory +130 MB measured off-server only | `docs/13` §4 |
 | Better than generic tools (Presidio) | **Not allowed** | `docs/13`: Presidio default had higher recall on v3 names/places (70% vs 57%) but 23/40 false alarms; our advantage is identifiers, precision, routing and audit — not shown on recall |
 | Generic tools miss Portuguese names | **Not allowed** | `docs/13`: Presidio-pt found 23/26 names on the PT set |
