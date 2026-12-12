@@ -1,0 +1,42 @@
+import pytest
+
+from gateway.pii import detect, redact
+
+EVASIONS = {
+    "spaced digits": "call 9 8 9 1 8 6 9 8 now",
+    "spelled digits en": "my number is nine eight nine one eight six nine eight",
+    "spelled digits ar": "رقمي تسعة ثمانية تسعة واحد ثمانية ستة تسعة ثمانية",
+    "zero-width": "call 98​91​86​98",
+    "fullwidth": "call ９８９１８６９８",
+    "obfuscated email": "write to john [at] acme [dot] com",
+    "french intl": "appelez +33 6 12 34 56 78",
+    "french local": "appelez le 06 12 34 56 78",
+}
+
+
+@pytest.mark.parametrize("name", EVASIONS)
+def test_evasion_detected(name):
+    assert detect(EVASIONS[name]), f"{name} not detected"
+
+
+@pytest.mark.parametrize("name", ["zero-width", "fullwidth", "spaced digits"])
+def test_redaction_removes_original_chars(name):
+    text = EVASIONS[name]
+    out, mapping = redact(text)
+    assert mapping and "[" in out
+    assert not any(ch.isdigit() for ch in out.replace("_1", "").replace("[", "").replace("]", "")
+                   if ch in "98１２３４５６７８９")
+
+
+def test_zero_width_inside_name_still_matches_lexicon():
+    assert any(e.type == "PER" for e in detect("العميل يو​سف بوعزيزي"))
+
+
+def test_diacritics_do_not_hide_names():
+    assert any(e.type == "PER" for e in detect("العميل مُحَمَّد الأحمد"))
+
+
+def test_ordinary_text_not_flagged():
+    for t in ["What is a firewall?", "Release 2026-12-11 is ready", "We sold 3 items for 120 dollars",
+              "one two three, easy as that"]:
+        assert not detect(t), t

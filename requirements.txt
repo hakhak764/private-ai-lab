@@ -1,4 +1,6 @@
-fastapi
-uvicorn
-httpx
-pytest
+# Tested versions (compatible-release pins). Update deliberately, run `pytest` after each bump.
+fastapi~=0.167
+uvicorn~=0.54
+httpx~=0.29
+pydantic~=2.13
+pytest~=9.1

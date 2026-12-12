@@ -1,4 +1,4 @@
-"""PII detection & redaction — v0.4 (rules + optional local-LLM context layer).
+"""PII detection & redaction — v0.5 (normalisation + rules + optional local-LLM context layer).
 
 Handles phone, ID and IBAN formats for the Gulf, Egypt, the Levant and the Maghreb, and Arabic-Indic digits (٠١٢٣٤٥٦٧٨٩ / ۰۱۲۳۴۵۶۷۸۹).
 Person names and places: rule-based layer in names.py (v0.3).
@@ -7,16 +7,23 @@ import re
 from dataclasses import dataclass
 
 from .names import find_names_locations
+from .normalize import normalize, to_original
 from .llm_ner import llm_entities
 
 # Arabic-Indic and Eastern Arabic-Indic digits -> ASCII (1 char -> 1 char, so offsets stay valid)
 _DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹", "0123456789" * 2)
 
 _SEP = r"[\s.\-]?"
-_CC = r"(?:966|971|974|965|973|968|20|961|962|963|964|212|213|216|218)"  # Gulf, Egypt, Levant, Maghreb
+_CC = r"(?:966|971|974|965|973|968|20|961|962|963|964|212|213|216|218|33|32|34|39|31|49|44|1)"  # Gulf, Egypt, Levant, Maghreb, + FR/EU/UK/US
 _IBAN_CC = r"(?:SA|AE|QA|KW|BH|OM|EG|LB|JO|IQ|MA|DZ|TN|LY|FR|BE|DE|GB|ES|IT|NL)"
+_NUMWORDS = (r"zero|one|two|three|four|five|six|seven|eight|nine|oh|"
+             r"z[ée]ro|un|deux|trois|quatre|cinq|sept|huit|neuf|"
+             r"صفر|واحد|اثنين|اثنان|إثنين|ثنين|ثلاثة|ثلاثه|تلاتة|تلاتة|ثلاث|اربعة|أربعة|أربع|اربع|خمسة|خمس|ستة|ست|سبعة|سبع|"
+             r"ثمانية|ثمانيه|تمانية|ثماني|تسعة|تسع|"
+             r"zéro|sifr|wahed|ithnin|tnin|thletha|tlata|arb3a|arba3a|khamsa|sitta|sab3a|tmanya|tes3a|tis3a")
 PATTERNS = [  # order = priority when spans overlap
     ("EMAIL", re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+")),
+    ("EMAIL", re.compile(r"[\w.+-]+\s*[\[(]\s*(?:at|arobase)\s*[\])]\s*[\w-]+(?:\s*[\[(]\s*(?:dot|point)\s*[\])]\s*[\w-]+)+", re.I)),
     ("IBAN", re.compile(r"\b" + _IBAN_CC + r"\d{2}(?:\s?[A-Z0-9]){11,30}\b", re.I)),
     # national IDs
     ("NATID", re.compile(r"(?<!\d)784-?\d{4}-?\d{7}-?\d(?!\d)")),        # UAE Emirates ID
@@ -25,10 +32,13 @@ PATTERNS = [  # order = priority when spans overlap
     ("RIB", re.compile(r"(?<!\d)(?:\d" + _SEP + r"){19}\d(?!\d)")),
     # phones: international, then local mobile formats
     ("PHONE", re.compile(r"(?:\+|00)" + _CC + _SEP + r"\d(?:" + _SEP + r"\d){6,10}(?!\d)")),
-    ("PHONE", re.compile(r"(?<!\d)0(?:5\d|1[0125]|[67]\d)(?:" + _SEP + r"\d){7,8}(?!\d)")),  # SA/AE 05x, EG 01x, MA 06/07
+    ("PHONE", re.compile(r"(?<!\d)0(?:5\d|1[0125]|[67]" + _SEP + r"\d)(?:" + _SEP + r"\d){7,8}(?!\d)")),  # SA/AE 05x, EG 01x, MA 06/07
     ("NATID", re.compile(r"(?<!\d)[12]\d{9}(?!\d)")),                     # Saudi national ID / iqama (10)
-    ("PHONE", re.compile(r"(?<!\d)[2-9]\d(?:" + _SEP + r"\d){6}(?!\d)")),  # Tunisia 8-digit
+    ("PHONE", re.compile(r"(?<!\d)(?!(?:19|20)\d\d[-/.]\d\d[-/.]\d\d)[2-9](?:" + _SEP + r"\d){7}(?!\d)")),  # Tunisia 8-digit (also spaced out)
     ("NATID", re.compile(r"(?<!\d)[01]\d{7}(?!\d)")),                     # Tunisia CIN (8)
+    # fail-closed catch-alls: long digit runs written one digit at a time, or spelled out in words
+    ("NUMSEQ", re.compile(r"(?<!\d)(?:\d[\s.\-]){7,}\d(?!\d)")),
+    ("SPOKEN_NUMBER", re.compile(r"(?<![\w])(?:(?:" + _NUMWORDS + r")[\s,.\-]+){5,}(?:" + _NUMWORDS + r")(?![\w])", re.I)),
 ]
 
 
@@ -52,8 +62,14 @@ class Entity:
 
 
 def detect(text: str, use_llm: bool = False) -> list[Entity]:
-    norm = text.translate(_DIGITS)
+    norm, idx = normalize(text)
+    norm = norm.translate(_DIGITS)
     taken = [False] * len(norm)
+
+    def ent(etype: str, s: int, e: int) -> Entity:
+        os_, oe = to_original(idx, s, e)
+        return Entity(etype, os_, oe, text[os_:oe])
+
     found: list[Entity] = []
     for etype, rx in PATTERNS:
         for m in rx.finditer(norm):
@@ -69,7 +85,7 @@ def detect(text: str, use_llm: bool = False) -> list[Entity]:
                 continue
             for i in range(s, e):
                 taken[i] = True
-            found.append(Entity(etype, s, e, text[s:e]))
+            found.append(ent(etype, s, e))
     # names / places come last: numbers and structured IDs keep priority on overlaps
     rule_spans = find_names_locations(norm)
     if use_llm:
@@ -90,17 +106,19 @@ def detect(text: str, use_llm: bool = False) -> list[Entity]:
             continue
         for i in range(s, e):
             taken[i] = True
-        found.append(Entity(etype, s, e, text[s:e]))
+        found.append(ent(etype, s, e))
     return sorted(found, key=lambda x: x.start)
 
 
-def redact(text: str, use_llm: bool = False) -> tuple[str, dict[str, str]]:
-    """Replace each entity with a placeholder like [PHONE_1]; return text + mapping."""
+def redact(text: str, use_llm: bool = False, entities: list[Entity] | None = None) -> tuple[str, dict[str, str]]:
+    """Replace each entity with a placeholder like [PHONE_1]; return text + mapping.
+
+    Pass `entities` (from a previous detect()) to avoid running detection — and the LLM layer — twice."""
     counters: dict[str, int] = {}
     mapping: dict[str, str] = {}
     out, last = [], 0
-    for ent in detect(text, use_llm):
-        if ent.type == "UNVERIFIED":
+    for ent in (entities if entities is not None else detect(text, use_llm)):
+        if ent.type == "UNVERIFIED" or ent.start < last:
             continue
         counters[ent.type] = counters.get(ent.type, 0) + 1
         tag = f"[{ent.type}_{counters[ent.type]}]"
