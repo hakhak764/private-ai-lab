@@ -17,7 +17,7 @@ The router, the redaction regexes, the FastAPI service, the hash chain as an ide
 | Weakness | Status |
 |---|---|
 | Benchmarks are synthetic; v3 is partly seen after fixes | Need real, consented samples |
-| Comparison against a generic tool (Presidio) | **Done, `docs/13`**: Presidio default has higher recall than our rules on v3 names/places (70% vs 57%) with many false alarms; ours is better on identifiers and precision. No superiority claim. Added Presidio as an optional layer: best rule-based recall/leak, at the cost of more false alarms (`docs/13` §4) |
+| Comparison against a generic tool (Presidio) | **Done, `docs/13`**: Presidio default has higher recall than our rules on v3 names/places (70% vs 57%) with many false alarms; ours is better on identifiers and precision. No superiority claim |
 | The deployed small model (`qwen2.5:0.5b`) is unmeasured; the 99% figure used an 8B model | Still **not measured** (sandbox cannot download models); command in `docs/13` §3 |
 | Portuguese names/addresses | Measured on 30 sentences: rules leak 57% (17/30); Presidio-pt finds 88% of names. Depends on the local-model layer, unmeasured in Portuguese |
 | Difficulty router: 88% on a small author-written set; misses open-ended hard questions | Collect real labelled prompts |

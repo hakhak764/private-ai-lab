@@ -1,3 +1,0 @@
-presidio-analyzer==2.2.366
-spacy==3.8.21
-# then: python -m spacy download en_core_web_sm

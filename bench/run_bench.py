@@ -17,14 +17,13 @@ from metrics import evaluate, load, print_report  # noqa: E402
 
 TYPE_MAP = {"CIN": "NATID", "RIB": "IBAN"}  # detector names -> benchmark names
 USE_LLM = "--llm" in sys.argv
-USE_PRESIDIO = "--presidio" in sys.argv   # rules + optional Presidio PER/LOC layer (needs requirements-presidio.txt)
 
 
 def main(path):
     t0 = time.time()
     r = evaluate(load(path), lambda text: [(TYPE_MAP.get(e.type, e.type), e.start, e.end)
-                                           for e in detect(text, USE_LLM, USE_PRESIDIO) if e.type != "UNVERIFIED"])
-    mode = ("rules + local LLM" if USE_LLM else "rules only") + (" + Presidio" if USE_PRESIDIO else "")
+                                           for e in detect(text, USE_LLM) if e.type != "UNVERIFIED"])
+    mode = "rules + local LLM" if USE_LLM else "rules only"
     print(f"Mode: {mode}   time: {time.time() - t0:.0f}s")
     print_report(r, "-v" in sys.argv)
 
