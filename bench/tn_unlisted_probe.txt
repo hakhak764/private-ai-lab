@@ -1,0 +1,46 @@
+# PROBE: names and places deliberately NOT in any lexicon (checked by bench/check_unlisted.py). Measures what the lexicons cannot do: unseen names.
+# 100% synthetic. Written after the v0.6 rules; used only for measurement, never for tuning.
+عيطلي ع [PER:بسّام] نهار الاثنين
+الكليان [PER:تيجاني القلعي] يحب يبدل العنوان
+الدار في [LOC:حي الغزالة] قريب من الجامع
+بنتي [PER:شادية العرضاوي] تقرا في [LOC:سيدي الهاني]
+[PER:سرحان] ما جاوبش على الميساج
+رقم بطاقة التعريف متاع [PER:بسام الفارسي] هو [NATID:06543210]
+باعثلي الكولي على [LOC:نهج ابن سينا، قربة]
+نحب نحجز لـ [PER:ريان الشواشي] موعد
+كلم [PER:رابح بوراوي] على [PHONE:+216 29 888 111]
+3ayetli [PER:Rabii] 3la [PHONE:24 555 666]
+el client [PER:Chedia Karoui] mouch raDya
+famma moushkla m3a el commande mta3 [PER:Tijani Mestiri] fi [LOC:Menzel Jemil]
+nheb nbaddel adresse mta3 [PER:Dorsaf Nasri], taw sakna fi [LOC:Haouaria]
+Bonjour, je suis [PER:Bessem Rekik], mon CIN est [NATID:01234567]
+Livrer à la [LOC:Cité El Khadhra, Metlaoui] avant vendredi
+Contactez Mme [PER:Chiraz Bouhlel] au [PHONE:+216 71 555 444]
+Le patient [PER:Mokded Zrelli] est suivi à l'[LOC:hôpital Taher Sfar]
+Je m'appelle [PER:Azzedine Louati] et j'habite à [LOC:Oued Ellil]
+Appelle [PER:Sarhane] sur le [PHONE:27 111 000] stp
+Mme [PER:Dhikra Nouira] habite [LOC:rue des Orangers, Menzel Abderrahmane]
+Envoyez le colis à [PER:Skandar Ghorbel], [LOC:Cité Hlel, Béni Khalled]
+Le client [PER:Anouer Missaoui] demande un remboursement
+Ma collègue [PER:Mejda] sera absente jusqu'à lundi
+أنا [PER:ناجح حمدوني] من [LOC:بوحجلة] نحب نسأل على الملف
+نحب نسجل بنتي [PER:سلاف الماكني] في المدرسة بـ [LOC:الجم]
+أخي [PER:هيكل الصيد] يخدم في [LOC:بوعرادة]
+خالتي [PER:زبيدة] عايشة في [LOC:سيدي علوان]
+باعث لي مكتوب على [LOC:شارع الاستقلال، المتلوي]
+سلم الطرد لـ [PER:نجم الزغلامي] في [LOC:الرديف]
+الكليانة [PER:درصاف بن عيسى] حاضرة في [LOC:بنبلة]
+نحب ننقل الخط لـ [PHONE:+216 50 777 888] متاع [PER:إيناس المحجوب]
+الدكتور [PER:فوزي الماطري] عندو عيادة في [LOC:حاسي الفريد]
+Salut, c'est [PER:Hamouda] de [LOC:Ksour Essaf], j'ai un souci avec ma ligne
+el commande mta3 [PER:Nidhal] t3adet l [LOC:Jemmal]
+[PER:Dalenda Aouadi] derrat el virement fi [LOC:Bekalta]
+Prière de contacter [PER:Sabeur Marzouki] au [PHONE:74 111 333]
+Appelez Si [PER:Hafedh] avant midi, il est à [LOC:Menzel Chaker]
+Adresse de livraison: [LOC:Résidence Les Jasmins, Sahloul]
+Le contrat de [PER:Achraf Boukadida] expire demain
+Quelle est la différence entre un index B-tree et un index hash ?
+شنوة معنى كلمة خوارزمية؟
+Écris un poème court sur la mer
+كيفاش نكتب سيرة ذاتية قوية؟
+Peux-tu m'expliquer comment calculer des intérêts composés ?

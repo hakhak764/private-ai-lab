@@ -1,0 +1,57 @@
+# DEV set (Tunisia-first) — the ONLY Tunisian file rules may be tuned on. Held-out set is tn_heldout_v4.txt (never inspected line by line while developing).
+# 100% synthetic.
+الكليان [PER:سامي بن رمضان] يحب يبدل نمرتو إلى [PHONE:97 123 456]
+عيطلي ع [PER:حسناء] تستنى في [LOC:المنزه 6]
+نهار الجمعة نتلاقاو مع [PER:الطيب الماجري] في [LOC:نهج الجزيرة، تونس]
+الحساب البنكي [IBAN:TN59 1000 6035 1835 9847 8831] متاع [PER:رياض العياري]
+بطاقة التعريف [NATID:05123987] تخص [PER:سلوى الزيتوني]
+ابعث الكولي لـ [PER:خالد المهيري] في [LOC:القيروان]
+[PER:هدى بوزيان] ساكنة في [LOC:حي الخضراء]
+الدكتور [PER:أيمن الطرابلسي] عندو عيادة في [LOC:قابس]
+مدام [PER:سناء عبيد] اتصلت من [PHONE:+216 71 998 877]
+كلم [PER:وليد التليلي] يجيبلي الأوراق
+اسمي [PER:عماد الصغير] وساكن في [LOC:المرسى]
+المعرف الجبائي [TAXID:2345678/D/P/000] متاع الشركة
+je m'appelle [PER:Nawel Lakhal], j'habite à [LOC:Sousse]
+Mon nom est [PER:Aymen Dhouib] et mon numéro est le [PHONE:95 321 654]
+Contactez Mme [PER:Hind Zargouni] au [PHONE:+216 70 123 456]
+Livraison au [LOC:12 avenue de la Liberté, Tunis] svp
+Le dossier de M. [PER:Béchir Ayadi] est à [LOC:Bizerte]
+Rendez-vous avec [PER:Dr Sami Gharbi] à la [LOC:clinique Les Berges du Lac]
+Je suis [PER:Ines Karray] de [LOC:Nabeul]
+Merci d'appeler [PER:Majdi] demain matin
+Appelez [PER:Yosra Mhiri] sur le [PHONE:98 654 321]
+Mon RIB: [IBAN:07 013 0200 1234567890 12] pour le virement
+La cliente [PER:Rania Slimani] demande une facture
+[PER:Si Mongi] saken fi [LOC:Cité Ettahrir]
+3ayet l [PER:Houssem] w 9ollou yjib el flous
+nheb nkallem [PER:Mariem Belhaj] 3la [PHONE:22 987 654]
+el madame [PER:Sonia Khemiri] sakna fi [LOC:El Mourouj]
+bent [PER:Syrine] mrida fi [LOC:Tozeur]
+ya [PER:Aymen], ba3athli el facture 3la [EMAIL:aymen.t@yahoo.fr]
+khouya [PER:Ghassen Ben Said] ya3ref el 7kéya
+Monsieur [PER:Tarak Mejdoub] habite à [LOC:Ariana]
+Envoyer la facture à [PER:Nadia Cherif], [LOC:rue de Palestine, Lafayette]
+Livrer le colis à [PER:Hedi Gasmi] à [LOC:Hammam Lif]
+Mme [PER:Leila Jaziri] a déménagé à [LOC:Gafsa]
+Envoyez à [PER:Adnen] chez [LOC:Lac 1]
+الأخ [PER:رضوان الشايب] ساكن في [LOC:حي النصر]
+بنتي [PER:ياسمين] تقرا في [LOC:سليانة]
+[PER:السيد جلال العرفاوي] طلب تقرير
+نحب نحجز لـ [PER:مريم الدهماني] في [LOC:مصحة الأمل بصفاقس]
+الدار في [LOC:سيدي بوسعيد] قريب من [LOC:قرطاج]
+أخي [PER:نادر الخليفي] يخدم في [LOC:المنستير]
+ابعثلي نمرتك [PHONE:53 444 222] ونعيطلك
+المريض [PER:الهادي بن علي] داخل لـ [LOC:مستشفى فرحات حشاد]
+الخدمة عند [PER:سامية] في [LOC:الحمامات]
+Quelle est la différence entre une SARL et une SA ?
+اشرح لي كيفاش يخدم الذكاء الاصطناعي
+Écris un email de relance pour une facture impayée
+أنا سعيد باش نتعلم البرمجة
+nheb nfahem chnowa el far9 bin RAM w stockage
+Quel est le climat de la Tunisie en été ?
+Traduis cette phrase en anglais : bonjour tout le monde
+كيفاش نحسب القسط الشهري للقرض؟
+Donne-moi une recette de couscous
+نور القمر جميل الليلة
+Comment fonctionne un moteur à combustion ?

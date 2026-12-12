@@ -58,8 +58,9 @@ def test_llm_layer_rejects_trap_and_adds_unknown_name(monkeypatch):
         return [("PER", i, i + 4)] if i >= 0 else []
 
     monkeypatch.setattr(pii, "llm_entities", fake_llm)
-    assert [e.type for e in pii.detect("أنا سعيد جدا بالخدمة")] == ["PER"]          # rules alone: false alarm
-    assert [e.type for e in pii.detect("أنا سعيد جدا بالخدمة", use_llm=True)] == []  # model rejects the trap
+    assert [e.type for e in pii.detect("أنا سعيد جدا بالخدمة")] == []               # v0.6: ambiguous names need a cue/title
+    assert [e.type for e in pii.detect("السوق في هند كبير")] == ["PER"]               # weak lexicon hit: rules alone false alarm
+    assert [e.type for e in pii.detect("السوق في هند كبير", use_llm=True)] == []      # model rejects the trap
     assert [e.type for e in pii.detect("كلم هيثم بكرة", use_llm=True)] == ["PER"]    # model adds unknown name
 
 

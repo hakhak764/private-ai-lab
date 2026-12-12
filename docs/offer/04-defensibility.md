@@ -24,6 +24,9 @@ The router, the redaction regexes, the FastAPI service, the hash chain as an ide
 | Single maintainer, no independent security test, no certification | Third-party review is the next credibility step |
 | The log is written by the gateway itself | Mitigated by anchor + key custody, not eliminated |
 
+## Detection update (Tunisia-first rules, `docs/16`)
+Unseen-name probe: 31% → 46% recall, leak 54% → 41%. The headline 98% on the Tunisian set is an artefact of the author writing both names and lexicons; the probe is the number to trust. Real consented Tunisian samples remain the missing evidence.
+
 ## Next steps that build the moat (in order)
 1. Deploy and measure the real server model; publish the numbers whatever they are.
 2. ~~Compare with a generic tool~~ done (`docs/13`); repeat on client data.
