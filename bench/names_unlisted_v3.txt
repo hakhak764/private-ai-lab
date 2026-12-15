@@ -1,0 +1,64 @@
+# HELD-OUT v3 for the two gaps named in docs/16: bare names with no cue, and Arabic full names with no kinship/title cue.
+# Written in ONE pass on 2026-12-15 before any rule change for this round; hash frozen in bench/FROZEN_names_v3.sha256.
+# 100% synthetic, same author as the rules (not independent). Names/places checked absent from lexicons with bench/check_unlisted.py.
+# Clean lines include nisba adjectives (الطبي، الإلكتروني…), brands and capitalised French nouns that look like names.
+[PER:زكية الخضراوي] اتصلت مرتين اليوم على الطلبية
+الملف متاع [PER:بهيج الرقيقي] ناقص فيه ورقة
+وصلتنا شكوى من [PER:ريحانة الفرجاني] على التأخير
+[PER:شكيب القصراوي] يحب يبدل موعد الخميس
+نحب نعرف وين وصل طرد [PER:صفوان الحمروني]
+حجزنا غرفة باسم [PER:بلقيس الكوكي] من الاثنين
+[PER:شوقي الصيادي] ما خلصش الفاتورة متاع نوفمبر
+بلغ [PER:رانية البرقاوي] اللي الموعد تأجل
+الطبيب طلب نتائج تحاليل [PER:مجدي الوحيشي] قبل الجمعة
+عندنا مشكل في حساب [PER:إسراء الجبنياني] البنكي
+أرسل العقد إلى [PER:توفيق الكسراوي] للتوقيع
+التقرير الشهري متاع [PER:إيناس العويني] جاهز
+[PER:باديس الدغري] رجّع المنتوج وطلب استرجاع المبلغ
+اكتب رد مهذب لـ [PER:وسيلة الحمامي] على الشكوى متاعها
+[PER:ريتاج الزغلامي] و[PER:نادرة الشبيلي] حضروا الاجتماع
+Analyse pourquoi [PER:Brevik] refuse le nouveau créneau proposé
+[PER:Kerboua] a rappelé trois fois ce matin pour son colis
+Le dossier de [PER:Ouerghemmi] est bloqué depuis lundi
+Rédige une réponse à [PER:Dellagi] qui conteste la facture
+[PER:Zouaghi] demande un remboursement partiel
+Peux-tu résumer l'appel avec [PER:Bettaieb] sur le contrat ?
+[PER:Lassoued] n'a pas reçu la carte de fidélité
+J'ai transféré le ticket de [PER:Hammouda] au service technique
+[PER:Fourati] souhaite annuler son abonnement fin janvier
+Envoie le devis à [PER:Ghodbane] avant midi
+[PER:Mzoughi] 7ab ybaddel el adresse mta3 el livraison
+el colis mta3 [PER:Mnif] mazel ma wsolch
+[PER:Chouchane] 9al el facture ghalta
+3ayet [PER:Sghaier] w 9ollou el rendez-vous t2akhar
+[PER:Rekik] ma jewebch 3al mail mta3na
+[PER:Nadhem Kerboua] attend une réponse depuis vendredi
+le client [PER:Tarak] a donné son accord par téléphone
+Merci de vérifier la commande de [PER:Saber Lassoued] à [LOC:Dar Allouch]
+[PER:Achraf] mta3 el comptabilité ba3ath el fichier
+La livraison pour [PER:Tarak Zouaghi] part de [LOC:Bouhjar] demain
+[PER:شادية الشملي] من [LOC:بني خلاد] يسأل على الطلبية
+سجلنا [PER:دلندة المسعدي] في قائمة الانتظار
+الموظف [PER:جيلاني القرمازي] ما زال في عطلة
+[PER:صفاء الحشيشة] بعث رسالة على الواتساب
+العميل [PER:مختار الحناشي] غاضب من الخدمة
+الملف الطبي ناقص فيه التحاليل الأخيرة
+البريد الإلكتروني ما وصلش للحريف
+التقرير الشهري جاهز للإدارة الجهوية
+نحب نحسّن الخدمة الهاتفية في المركز
+الاجتماع السنوي يوم الخميس في القاعة الكبرى
+اكتب ملخص على النظام الجديد متاع الفوترة
+القانون الأساسي يفرض حماية المعطيات الشخصية
+Orange a coupé la ligne du centre ce matin
+WhatsApp ne marche plus sur le poste 4
+Excel plante quand on ouvre le fichier des ventes
+Rédige une note sur la Sécurité des données pour les nouveaux agents
+Le Directeur souhaite un résumé des réclamations de la semaine
+Facture refuse de s'afficher dans le logiciel depuis la mise à jour
+Analyse les Ventes du trimestre et compare avec l'an dernier
+el Wifi ma yemchich fi el bureau
+Teams 9ass fil réunion mta3 lyoum
+Propose trois phrases d'accroche pour la campagne Ramadan
+Le Service Client a reçu 40 appels de plus que prévu
+Mardi a été la journée la plus chargée du mois
+Peux-tu traduire ce paragraphe en arabe standard ?

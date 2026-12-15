@@ -390,6 +390,75 @@ def _shape_rules(text, toks, spans):
         end = m.end(2) if m.group(2) and m.group(2) not in _STOP_AR else m.end(1)
         spans.append(("PER", m.start(1), end, bool(m.group(2))))
 
+    _v09_rules(text, spans)
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# v0.9: the two gaps docs/16 left open, measured on the frozen bench/names_unlisted_v3.txt.
+#  A4. Arabic "given name + ال…ي nisba surname" with no cue at all ("زكية الخضراوي اتصلت"): Tunisian family names are
+#      very often nisba forms. Nisba ADJECTIVES (الطبي، الإلكتروني…) follow a definite noun ("الملف الطبي"), so the first
+#      word must not carry ال, and a stoplist removes common adjectives and ي-final nouns (المحامي، القاضي).
+#  L6. a bare capitalised Latin word with a grammatical role: after "de / à / avec / pourquoi / mta3…", or opening the
+#      sentence right before a verb ("Kerboua a rappelé", "Mzoughi 7ab"). Brands, months, cities and common French
+#      nouns are excluded. Both rules are WEAK (shape only): the local-model layer must confirm them when it is on.
+# ---------------------------------------------------------------------------------------------------------------
+_NISBA_ADJ_AR = set("""الطبي الرسمي الإلكتروني الالكتروني الشهري السنوي الأسبوعي الاسبوعي اليومي الوطني الجهوي المحلي الدولي
+التونسي الفرنسي العربي الأجنبي الاجنبي الاجتماعي الصحي المالي الإداري الاداري القانوني الفني التقني الحالي الماضي الثاني الثالث
+الأولي الاولي النهائي الشخصي الجامعي المدرسي البنكي الهاتفي الحكومي الإضافي الاضافي العادي الأساسي الاساسي الرئيسي الداخلي
+الخارجي الجماعي الفردي الصيفي الشتوي الربيعي الخريفي الذكي الرقمي الآلي الالي الأمني الامني الطبيعي الصناعي التجاري الإقليمي
+العسكري المدني الجنائي الحقوقي التربوي التعليمي الثقافي الرياضي السياحي الفلاحي الزراعي البحري الجوي البري المهني الوظيفي
+المحامي القاضي الكرسي النادي الوادي الساعي الراعي الجاني المعني المبني المرئي الإجمالي الاجمالي الكلي الجزئي الفعلي الحقيقي
+الافتراضي الصوتي الكتابي الشفوي المركزي الفرعي الأصلي الاصلي الإنجليزي الانجليزي الألماني الالماني الإيطالي الايطالي الليبي
+الجزائري المغربي المصري الأوروبي الاوروبي الأمريكي الامريكي الصيني العالمي القومي الشعبي الحزبي الإسلامي الاسلامي الديني
+التالي الآتي الاتي المقبل الموالي السابق اللاحق الأخضري الأمامي الخلفي العلوي السفلي الجنوبي الشمالي الشرقي الغربي الجبائي الضريبي الجمركي الدستوري الأساسي""".split())
+_AR_NOT_FIRST = _STOP_AR | set("""قانون مجلس معهد مجلة نظام فصل قرار إجراء اجراء أمر امر منشور مرسوم يوم ملف طلب رقم عقد حساب موعد تقرير مكتب قسم مركز خدمة نظام برنامج اجتماع شهر عام سنة
+نهار ليلة صباح مساء متاع متاعو متاعها بعد قبل كل بعض هذا هذه هذي هاذي ذلك تلك غير عند لدى حتى مازال ما لا لم لن قد كان كانت
+""".split())
+_FR_COMMON_CAP = {w.lower() for w in """Facture Commande Client Cliente Livraison Service Dossier Fichier Ticket Ligne Réunion Directeur Directrice
+Responsable Agent Conseiller Équipe Equipe Rapport Note Contrat Devis Colis Compte Carte Paiement Remboursement Réclamation Appel Mail Email
+Message Rendez-vous Planning Système Systeme Logiciel Application Site Serveur Base Sécurité Securite Données Donnees Ventes Achats Stock
+Produit Prix Total Merci Peux-tu Pouvez-vous Rédige Redige Analyse Résume Resume Propose Traduis Envoie Vérifie Verifie Corrige Écris Ecris
+Aujourd'hui Demain Hier Ce Cette Ces Notre Votre Nos Vos Leur Leurs Tout Tous Toute Toutes Chaque Aucun Aucune Si Quand Pourquoi Comment
+Après Apres Avant Depuis Pendant Entre Selon Vers Sans Sous Sur Dans Avec Pour Par Mais Donc Car Or Ni Et Ou Où Est Sont Il Elle On""".split()}
+_L6_AFTER = r"(?:de|d'|du|à|a|au|avec|pour|pourquoi|chez|par|contre|mta3|mt3|m3a|3la|3and|3ayet|3ayetli|kallem|kalem|w)"
+_L6_VERB = (r"(?:a\s+(?:rappel[ée]|appel[ée]|re[çc]u|demand[ée]|dit|envoy[ée]|annul[ée]|refus[ée]|confirm[ée]|pay[ée]|[ée]t[ée]|pas|d[ée]j[àa]|besoin|oubli[ée]|perdu|signal[ée]|contest[ée]|[ée]crit|donn[ée]|r[ée]pondu|laiss[ée])|n'a|ne|n'est|est|était|etait|veut|voudrait|souhaite|demande|attend|refuse|conteste|appelle|rappelle|dit|"
+            r"affirme|signale|réclame|reclame|exige|confirme|annule|propose|envoie|cherche|"
+            r"7ab|7abb|yheb|yhebb|t7eb|9al|9alet|9olli|ja|jet|mazel|mazelt|ma|mch|mouch|ba3ath|ba3thet|y7eb|t7ebb|talab|tlab|"
+            r"ycomplaini|yechki|techki|rja3|raja3|7atta)")
+_LAT_WORD = r"[A-ZÀ-Ý][a-zà-ÿ'\-]{2,}"
+
+
+def _v09_rules(text, spans):
+    # A4. Arabic given name + nisba surname, no cue
+    for m in re.finditer(r"(?<![\u0621-\u064A])(" + AR_WORD + r")\s+(ال" + AR_WORD + r")", text):
+        w1, w2 = m.group(1), m.group(2)
+        start = m.start(1)
+        if w1.startswith("و") and len(w1) > 4:          # "ونادرة الشبيلي": conjunction glued to the name
+            w1, start = w1[1:], start + 1
+        stem = w2[2:]
+        if (w1.startswith("ال") or w1 in _AR_NOT_FIRST or w1 in CITIES_AR or w1 in _NOT_PLACE_AR or len(w1) < 3
+                or not w2.endswith("ي") or len(stem) < 4 or w2 in _NISBA_ADJ_AR or w2 in _STOP_AR):
+            continue
+        spans.append(("PER", start, m.end(2), False))
+    # L6. bare capitalised Latin word with a grammatical role (skip English text, like L5)
+    low = text.lower()
+    if len(re.findall(r"\b(?:the|and|of|how|what|why|is|are|for|with|to|in|on|an|vs|between|about)\b", low)) >= 2:
+        return
+    cands = []
+    for m in re.finditer(r"(?i:\b" + _L6_AFTER + r")\s+(" + _LAT_WORD + r"(?:\s+" + _LAT_WORD + r")?)", text):
+        cands.append((m.start(1), m.group(1)))
+    for m in re.finditer(r"(?:^|(?<=[.!?:]\s))(" + _LAT_WORD + r"(?:\s+" + _LAT_WORD + r")?)\s+(?=" + _L6_VERB + r"\b)", text):
+        cands.append((m.start(1), m.group(1)))
+    for a, span in cands:
+        words = []
+        for w in span.split():
+            lw = w.lower()
+            if lw in _BRANDS_LAT or w in _NOT_NAME_LAT or lw in _FR_COMMON_CAP or lw in CITIES_LAT or lw in TAGGER_IGNORE:
+                break
+            words.append(w)
+        if words:
+            spans.append(("PER", a, a + len(" ".join(words)), False))
+
 
 def _ambiguous_only(span: str) -> bool:
     """True for a PER span that starts with a common-word first name ('سعيد', 'نور') and is not backed by a title/cue
