@@ -1,0 +1,19 @@
+# Valeurs fictives (aucune personne réelle), une par ligne
+Sandrine Morel
+06 41 22 87 90
+Thierry Vasseur
+CT-2026-448812
+FR76 3000 6000 0112 3456 7890 189
+Jean-Pierre Lefèvre
+1 61 03 75 112 045 27
+Nadia Brahimi
+nadia.brahimi.84@example.fr
+Sami Gharbi
+98 456 213
+Hélène Garnier
+23 rue Victor Hugo
+4970 1012 3456 7893
+Laurent
+Villeurbanne
+Kevin
+Brevik

@@ -118,6 +118,8 @@ def build_report(client, rows, egress, a, anc, watch, layers):
     pii_rows = [r for r in rows if r["pii"]]
     pii_ext = [r for r in pii_rows if r["route"] == "frontier"]
     seen = [i for i, v in enumerate(watch, 1) if _found_in(v, egress)]
+    # requests whose outgoing text carries a known sensitive value that detection missed
+    missed_rows = [r["n"] for r in ext if any(_found_in(v, r["sent"]) for v in watch)]
     types = Counter(t for r in rows for t in r["pii"])
     inv_ok = a["ok"]
     mode = (f"RÉEL (modèle privé local {layers['local_model']}, couche contexte noms/lieux activée)" if layers["live"]
@@ -137,6 +139,9 @@ def build_report(client, rows, egress, a, anc, watch, layers):
          ("h2", f"1. Verdict des garanties automatiques : {'TOUTES TIENNENT' if inv_ok else 'UNE GARANTIE A ÉCHOUÉ'}"),
          ("table", (["#", "Garantie vérifiée", "Résultat", "Preuve"],
                     [[k, NAMES[k], "tient" if ok else "ÉCHEC", _ev_fr(k, ok, ev, a)] for k, (ok, ev) in a["inv"].items()])),
+         *([("warn", f"Attention : {len(seen)} valeur(s) sensible(s) connue(s) n'ont pas été détectées et seraient sorties "
+                     f"(requête(s) n° {', '.join(map(str, missed_rows))}). Les garanties ci-dessus portent sur ce que la passerelle "
+                     "a détecté ; elles ne couvrent pas une donnée que la détection a manquée.")] if seen else []),
          ("h2", "2. Ce qui aurait quitté l'entreprise"),
          ("li", [f"Requêtes : {n} · gardées sur le modèle privé : {n - len(ext)} · envoyées au modèle externe : {len(ext)} (texte intégral dans egress_capture.txt).",
                  f"Requêtes où des données personnelles ou confidentielles ont été détectées : {len(pii_rows)} — envoyées à l'extérieur : {len(pii_ext)}.",
@@ -165,7 +170,7 @@ def build_report(client, rows, egress, a, anc, watch, layers):
                     [[str(r["n"]), "EXTERNE" if r["route"] == "frontier" else "privé", r["reason"], ", ".join(r["pii"]) or "—",
                       str(sum(len(x) for x in r["sent"]))] for r in rows]))]
     summary = dict(n_requests=n, n_external=len(ext), n_pii=len(pii_rows), n_pii_external=len(pii_ext), watched=len(watch),
-                   watched_seen=len(seen), invariants_ok=inv_ok)
+                   watched_seen=len(seen), missed_requests=missed_rows, invariants_ok=inv_ok)
     return dict(md=_md(L), html=_html(L), summary=summary)
 
 
@@ -187,5 +192,7 @@ if __name__ == "__main__":
     print(f"\nRésultat : {s['n_requests']} requêtes · {s['n_external']} vers l'extérieur · données détectées dans {s['n_pii']} "
           f"(dont {s['n_pii_external']} sorties) · valeurs connues retrouvées dehors : {s['watched_seen']}/{s['watched']} · "
           f"garanties : {'OK' if s['invariants_ok'] else 'ÉCHEC'}")
+    if s["watched_seen"]:
+        print(f"ATTENTION : valeur(s) connue(s) non détectée(s) sortie(s) dans la/les requête(s) n° {', '.join(map(str, s['missed_requests']))}")
     print(f"Rapport : {Path(a.out) / 'rapport_audit_fr.html'}")
     sys.exit(0 if s["invariants_ok"] else 1)

@@ -22,3 +22,4 @@ echantillon*.txt
 valeurs*.txt
 termes*.txt
 !demo/client_audit/exemple_*.txt
+!demo/client_audit/exemple_24/*.txt

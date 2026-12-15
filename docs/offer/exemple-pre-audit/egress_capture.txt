@@ -1,0 +1,7 @@
+[1] Analyse étape par étape la stratégie d'accueil téléphonique d'un centre d'appels médical : compare deux approches (rappel automatique ou file d'attente) et évalue leurs avantages pour réduire les appels abandonnés.
+
+[2] Rédige un rapport court pour la direction : compare trois stratégies de formation des nouveaux téléconseillers et analyse les risques de chacune.
+
+[3] Analyse la cause racine d'une hausse des réclamations sur les délais de rendez-vous et propose une stratégie étape par étape pour la corriger.
+
+[4] Analyse étape par étape pourquoi Brevik refuse le nouveau créneau proposé et compare deux réponses possibles pour le rassurer.
