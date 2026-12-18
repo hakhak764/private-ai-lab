@@ -1,0 +1,61 @@
+name: model-bench
+# Measures the optional local-model context layer on the repo's invented/public test sets. No secrets, no client data.
+# Run: Actions tab -> model-bench -> Run workflow (pick models), or weekly. Also runs on a PR that edits this file or the script.
+on:
+  workflow_dispatch:
+    inputs:
+      models:
+        description: "Ollama models, space separated"
+        default: "qwen2.5:0.5b qwen2.5:1.5b"
+  schedule:
+    - cron: "17 3 * * 1"
+  pull_request:
+    paths:
+      - .github/workflows/model-bench.yml
+      - bench/ci_model_bench.sh
+permissions:
+  contents: read
+jobs:
+  bench:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements-dev.txt
+      - name: Install Ollama (latest installer; the version used is printed in the report)
+        run: curl -fsSL https://ollama.com/install.sh | sh
+      - name: Start Ollama and pull models
+        env:
+          MODELS: ${{ github.event.inputs.models || 'qwen2.5:0.5b qwen2.5:1.5b' }}
+        run: |
+          (ollama serve > ollama.log 2>&1 &)
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:11434/api/version && break; sleep 2; done
+          for m in $MODELS; do ollama pull "$m"; done
+      - name: Measure (one model at a time; each set capped at 10 minutes, partial numbers are kept)
+        env:
+          MODELS: ${{ github.event.inputs.models || 'qwen2.5:0.5b qwen2.5:1.5b' }}
+        run: |
+          OUT=model_bench.md bash bench/ci_model_bench.sh      # rules-only reference first
+          cat model_bench.md >> "$GITHUB_STEP_SUMMARY"
+          for m in $MODELS; do
+            OUT="bench_$m.md"; OUT="${OUT//[:\/]/_}"
+            echo "### $m" >> "$GITHUB_STEP_SUMMARY"
+            NO_CAT=1 OUT="$OUT" SET_TIMEOUT=600 bash bench/ci_model_bench.sh "$m" || true
+            sed -n '/^## Rules + local model/,$p' "$OUT" > part.md
+            cat part.md                                   # in the job log (readable without the artifact)
+            cat part.md >> "$GITHUB_STEP_SUMMARY"
+            cat part.md >> model_bench.md
+          done
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: model-bench
+          path: |
+            model_bench.md
+            ollama.log
