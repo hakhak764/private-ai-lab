@@ -39,3 +39,9 @@ pytest 99 → 103 passed; router 88% (42/48); detection benches unchanged: v1 0%
 Cost of the decoder: it only looks at blobs of 16+ characters that decode to readable text, at most 20 per prompt; worst-case time on 10 pathological inputs stays under 60 ms.
 
 Run: `python bench/redteam.py` and `python -m pytest -q tests/test_redteam.py`.
+
+## Replay on every pull request
+
+`bench/attack_replay.py` runs the red team, the injection set and the secrets set (invented data, no network, no secrets) in the `tests` workflow and writes the numbers to the job summary.
+It fails the build if a new disguised value gets through (only the two documented limits are allowed), if injection detection drops below 13/16, if any secret sentence is missed, or if the detector takes 1 s or more on a pathological input.
+The same gates are in `tests/test_attack_replay.py`. Own runner chosen over promptfoo: no new dependency or licence to check; the attack sets stay in the repo.
