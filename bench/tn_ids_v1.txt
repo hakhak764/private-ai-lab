@@ -1,0 +1,25 @@
+# Tunisian identifiers benchmark v1 — 100% invented values, written by the authors AFTER the detectors (optimistic; includes known misses).
+# Format as arabic_pii_v1.txt. Types: NATID (CIN) TAXID (matricule fiscal) PLATE (car plate)
+رقم بطاقة التعريف الوطنية [NATID:بطاقة التعريف 03124578] والمطلوب تحديث العنوان
+ma [NATID:CIN n° 27654321] w nheb nbaddel el adresse
+carte d'identité [NATID:carte d'identité numéro 11223344] au nom du client
+CIN [NATID:CIN 08123456] ال حريف يطلب فاتورة
+الحريف عنده [TAXID:المعرف الجبائي 1234567A] ويطلب فاتورة
+matricule fiscal [TAXID:1234567/B/A/M/000] pour la facture de mars
+la société, MF [TAXID:MF: 7654321K], demande un devis
+المعرف الجبائي للشركة [TAXID:1234567 A/P/M/000]
+سيارتي [PLATE:123 تونس 4567] واقفة قدام الباب
+la voiture [PLATE:187 TUN 2345] est garée devant le magasin
+السيارة [PLATE:85 تونس 1234] متاع الحريف
+plaque [PLATE:4567 tun 123] pour le parking
+voiture de service [PLATE:RS 123456]
+الحريف يسوق [PLATE:12 تونس 345] ويوصّل الكوليات
+CIN du conjoint [NATID:21234567] sans libellé devant le chiffre
+matricule [TAXID:7654321B] copié sans label
+la plaque est [PLATE:تونس 123 4567] (ordre inversé)
+combien coûte la livraison à Hammamet pour un colis de 2 kg ?
+version RS 485 du manuel, page 12
+j'ai 3 tunisiens et 5 francais dans le groupe
+pièce réf 1234567A en stock au dépôt
+el CIN bleue mouch lazem fil dossier
+كم يوم تاخذ الشحنة من تونس لصفاقس؟

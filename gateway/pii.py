@@ -38,6 +38,12 @@ PATTERNS = [  # order = priority when spans overlap
     ("EMAIL", re.compile(r"(?<![\w.+-])[\w.+-]+@[\w-]+\.[\w.-]+")),   # lookbehind: one scan per run, not one per start (was O(n^2))
     ("EMAIL", re.compile(r"(?<![\w.+-])[\w.+-]+\s*[\[(]\s*(?:at|arobase)\s*[\])]\s*[\w-]+(?:\s*[\[(]\s*(?:dot|point)\s*[\])]\s*[\w-]+)+", re.I)),
     ("TAXID", re.compile(r"(?<![\w/])\d{6,7}\s*/?\s*[A-Za-z]\s*/\s*[A-Za-z]\s*/\s*\d{3}(?!\d)")),   # Tunisia matricule fiscal
+    # Tunisia (formats from public descriptions; all test values are invented)
+    ("TAXID", re.compile(r"(?<![\w/])\d{7}\s*/?\s*[A-HJ-NP-TV-Z]\s*/\s*[ABDNP]\s*/\s*[MPCNE]\s*/\s*\d{3}(?!\d)")),   # 4-part matricule fiscal 1234567/A/B/M/000
+    ("TAXID", re.compile(r"(?i:matricule fiscale?|identifiant fiscal|m\.?f\.?|المعرف الجبائي|المعرّف الجبائي)\s*[:\-]?\s*\d{7}\s*/?\s*[A-HJ-NP-TV-Z](?![A-Za-z])")),   # short form needs its label
+    ("NATID", re.compile(r"(?i:\bCIN\b|بطاقة (?:ال)?تعريف(?: الوطنية)?|carte d.identit[ée])\W{0,12}(?:(?:n[°o]|numéro|رقم)\W{0,6})?\d{8}(?!\d)")),   # CIN of any first digit, after its label
+    ("PLATE", re.compile(r"(?i)(?<!\d)\d{1,4}\s*(?:تونس|TUN)\s*\d{1,4}(?!\d)")),   # Tunisian plate: serial, تونس / TUN, number
+    ("PLATE", re.compile(r"(?<![A-Za-z])RS\s*\d{5,6}(?!\d)")),   # régime suspensif plates
     ("IBAN", re.compile(r"\b" + _IBAN_CC + r"\d{2}(?:\s?[A-Z0-9]){11,30}\b", re.I)),
     # Brazil: CPF / CNPJ (check digits validated below), formatted first
     ("CPF", re.compile(r"(?<!\d)\d{3}\.\d{3}\.\d{3}-\d{2}(?!\d)")),
