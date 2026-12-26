@@ -64,7 +64,7 @@ for (const n of [1, 2, 3]) test(`click-jacking ${n}: under a sheet it can't see,
   await press(page, showButton(p));
   await page.waitForTimeout(400);
   expect(await boxText(page), "covered").not.toContain("Haddad");
-  await expect(p.locator("#again")).toHaveText(/Click once more/);
+  await expect(p.locator("#again")).toHaveText(/Press once more/);
   await page.evaluate(() => document.getElementById("cover").remove());
   await armed(p);
   await press(page, showButton(p));   // the same click, in plain view, works

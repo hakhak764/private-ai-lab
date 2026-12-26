@@ -58,6 +58,9 @@ jobs:
       - name: Excel, Word and PDF files, from their bytes to the masked copy; PDF.js is the published build
         if: matrix.part == 1
         run: npm run files && cmp node_modules/pdfjs-dist/legacy/build/pdf.min.mjs ../extension/vendor/pdfjs/pdf.min.mjs && cmp node_modules/pdfjs-dist/legacy/build/pdf.worker.min.mjs ../extension/vendor/pdfjs/pdf.worker.min.mjs
+      - name: A phone keyboard that misbehaves, without a browser
+        if: matrix.part == 1
+        run: npm run keyboard
       - run: npx playwright install --with-deps chromium
       - name: The unpacked extension in Chromium, on local stand-in pages (no live site is contacted)
         run: npm run e2e -- --shard=${{ matrix.part }}/3

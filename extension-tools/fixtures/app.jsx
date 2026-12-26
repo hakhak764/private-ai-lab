@@ -38,6 +38,7 @@ const query = new URLSearchParams(location.search);
 const profile = { ...(PROFILES[location.hostname] ?? PROFILES["chatgpt.com"]) };
 const mode = query.get("mode");   // stubborn | hidden | none | late | twobox
 if (query.get("theme") === "dark") document.documentElement.classList.add("dark");
+if (query.has("kb")) document.querySelector("meta[name=viewport]").content += ", interactive-widget=resizes-content";   // the page makes room for a phone's keyboard
 if (query.get("dir") === "rtl") document.documentElement.dir = "rtl";
 
 window.__errors = [];

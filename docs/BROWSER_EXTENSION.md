@@ -39,8 +39,42 @@ It is not in a store yet. To try it from this repository:
 **Load Temporary Add-on** and choose `dist/datamuzzle-firefox-0.1.0.zip`. Firefox removes it when it closes; a permanent
 install needs a copy signed by Mozilla.
 
-There is no build step: the files in `extension/` are the files that run. One library comes with them, unmodified: Mozilla's
+**On an Android phone:** in Firefox, see [below](#on-a-phone).
+
+There is no build step for this: the files in `extension/` are the files that run. One library comes with them, unmodified: Mozilla's
 [PDF.js](https://mozilla.github.io/pdf.js/) 6.5.438, which reads PDF files.
+
+## On a phone
+
+On Android it runs in **Firefox** (142 or later). Chrome on Android takes no extensions. It guards the chat sites opened in Firefox; the
+ChatGPT, Claude or Gemini **apps** are out of its reach, so write in the browser. On an iPhone it does not run.
+
+Firefox takes only copies signed by Mozilla. Signing does not list the extension in the store: the publisher uploads the package under
+"On your own" and gets a signed file back ([Mozilla's description](https://extensionworkshop.com/documentation/publish/signing-and-distribution-overview/)).
+No signed copy has been made yet. Once there is one:
+
+1. Download the signed file with another browser, such as Chrome. A tap on it inside Firefox for Android does not install it.
+2. In Firefox: **⋮**, **Settings**, at the bottom **About Firefox**. Tap the Firefox logo five times, then go back once.
+3. In the settings there is now **Install extension from file**. Choose the file, press **Add**.
+
+A new version is installed the same way: a copy from a file does not update itself.
+
+Then open a chat site in Firefox and look for **Protected** above the message box before you write. If the site's own app is on the phone, a
+link to the site may open the app instead: the word is missing there. To open the settings or the panel: **⋮**, **Extensions**,
+**DataMuzzle**.
+
+What is different there:
+
+- **The keyboard is part of it.** A phone keyboard keeps the last word open until the next space, and its Enter is not an ordinary key press.
+  Both are handled: the word is closed and hidden before the message goes. The keyboard's own clipboard counts as pasting.
+  Tried with Google's keyboard (Gboard). Others, such as Samsung's or SwiftKey, were not tried.
+- **What you type passes through the keyboard app** before it reaches the browser. DataMuzzle can't see or change what that app does with it.
+- **Android closes apps it needs room for.** Then the list of hidden values is gone, as when you close the browser, and older answers keep
+  their placeholders.
+- **Private tabs** are not guarded unless you allow it when you add the extension.
+- **Hide selection needs a selection,** and in some message boxes a long press selects nothing. In our test that was so without the
+  extension too. The way round it: write the word under **Always hide these words** in the settings.
+- **A screen reader** may not find the pill. **⋮**, **Extensions**, **DataMuzzle** opens the same panel.
 
 ## Where it works
 
@@ -173,6 +207,11 @@ What to know before you trust it:
 - **Real browser, stand-in pages.** The unpacked extension runs in Chromium against local pages built with the editors the
   sites use (ProseMirror, Quill, Lexical, React). For each of the 15 sites: Enter, the Send button, paste, Arabic, and reading
   the answer. A shorter run covers Firefox.
+- **A phone, imitated.** Firefox for Android, the release Mozilla publishes, runs on Google's Android 14 emulator with Gboard, a screen of
+  1080 × 2400 and the same stand-in pages. The test taps the screen and the keys: install from a file through Firefox's menus, an open word and
+  Send, the keyboard's Enter, paste from Android's menu and from the keyboard, Excel, Word and PDF files from Android's file window, the panel with
+  the keyboard open, a phone set to Arabic. A second run has Chromium pretend to be a phone, for all 15 sites, and a third plays a keyboard
+  that misbehaves. **No physical phone was used**, and none of the sites' own mobile pages.
 - **Not tested on the live sites.** The stand-in pages copy each site's kind of editor and button names, not the site itself.
   A real site can behave differently, and changes without notice. Please [report](https://github.com/hakhak764/DataMuzzle/issues) what
   you see.
@@ -255,9 +294,10 @@ and domains masked, or your own list of sites (Prompt Privacy Shield).
 
 ```bash
 python extension-tools/py2js.py          # after any change to the detector's rules
-python extension-tools/build.py          # after any change to the site list; --pack writes dist/*.zip
+python extension-tools/build.py          # after any change to the site list; --pack writes dist/*.zip, one of them the source Mozilla asks for
 node --test extension-tools/unit/*.test.mjs
 cd extension-tools && npm ci --ignore-scripts && npm run files   # Excel, Word and PDF, without a browser
+npm run keyboard                         # a phone keyboard that misbehaves, without a browser
 npx playwright install chromium && npm run e2e
 ```
 

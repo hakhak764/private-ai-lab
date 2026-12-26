@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: MIT */
-body { width: 100%; min-width: 320px; }
+body { width: 100%; }
 body.popup { width: 372px; }
+body.popup.phone { width: 100%; }   /* there the browser opens it as a page */
 header { display: flex; align-items: center; gap: 10px; padding: 14px 16px 10px; }
 h1 { flex: 1; font-size: 16px; font-weight: 650; line-height: 1.25; }
 #fox { display: flex; }
@@ -31,4 +32,9 @@ main.file li:last-child { border-bottom: 0; }
 .note { margin-top: 14px; font-size: 13px; }
 footer { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 8px 16px 10px; font-size: 12px; color: var(--muted); border-top: 1px solid var(--line); }
 footer button { height: 24px; font-size: 13px; }
+.finger button, .finger li button { height: 40px; }
+.finger .icon { width: 40px; }
+.finger footer button { height: 40px; }
+.finger .row button { flex: 1 1 auto; height: 44px; }
+.finger .switch::before { content: ""; position: absolute; inset: -11px -6px; }   /* as big for the finger, the same for the eye */
 .sites { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }

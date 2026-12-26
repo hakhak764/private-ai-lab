@@ -148,6 +148,8 @@ function elsewhere() {   // the toolbar button on a page where the guard does no
 // ---------------------------------------------------------------- start
 $("fox").append(DM.fox(28));
 body.classList.toggle("popup", !framed);
+body.classList.toggle("phone", /Android/.test(navigator.userAgent));
+body.classList.toggle("finger", navigator.maxTouchPoints > 0);
 if (framed) watch(); else body.classList.add("armed");
 const settings = await DM.settings.load();
 document.documentElement.classList.toggle("dark", !framed && matchMedia("(prefers-color-scheme: dark)").matches);

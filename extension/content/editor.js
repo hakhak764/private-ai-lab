@@ -9,6 +9,12 @@
 (() => {
 const DM = globalThis.DataMuzzle ??= {};
 const isBox = (el) => el instanceof HTMLTextAreaElement || (el instanceof HTMLElement && el.isContentEditable);
+/** One editing command of ours. "writing" says so while it runs: it fires the same events as a keyboard. */
+let writing = false;
+function write(doc, command, text) {
+  writing = true;
+  try { return doc.execCommand(command, false, text); } finally { writing = false; }
+}
 const BLOCK = /^(?:P|DIV|LI|UL|OL|PRE|BLOCKQUOTE|H[1-6]|TABLE|TR)$/;
 
 /** The box an event happened in: the outermost contenteditable, or the textarea. Works inside open shadow roots. */
@@ -26,15 +32,15 @@ function visible(el) {
   return r.width > 60 && r.height > 8 && getComputedStyle(el).visibility !== "hidden";
 }
 
-/** Could the person see this box just now? A page can keep one off screen or transparent. */
-function onScreen(el) {
+/** Could the person see this box just now? A page can keep one off screen or transparent. What lies over it may be our own panel (ours). */
+function onScreen(el, ours) {
   const r = el.getBoundingClientRect();
   let opacity = 1;
   for (let n = el; n; n = n.parentElement ?? n.getRootNode().host) opacity *= Number(getComputedStyle(n).opacity);
   if (!visible(el) || r.bottom <= 0 || r.right <= 0 || r.top >= innerHeight || r.left >= innerWidth || opacity <= 0.4) return false;
   const [x0, x1, y0, y1] = [Math.max(r.left, 0), Math.min(r.right, innerWidth), Math.max(r.top, 0), Math.min(r.bottom, innerHeight)];
   for (const x of [.5, .15, .85]) for (const y of [.5, .2, .8]) {   // and nothing lies over it, at one place at least
-    let n = el.getRootNode().elementFromPoint(x0 + (x1 - x0) * x, y0 + (y1 - y0) * y);
+    const n = el.getRootNode().elementsFromPoint(x0 + (x1 - x0) * x, y0 + (y1 - y0) * y).find((n) => n !== ours);
     if (n && (el.contains(n) || n.contains(el))) return true;
   }
   return false;
@@ -66,7 +72,7 @@ class PlainBox {
     const caret = [el.selectionStart, el.selectionEnd].map((p) => (p >= end ? p + to.length - (end - start) : p > start ? start + to.length : p));
     el.focus({ preventScroll: true });
     el.setSelectionRange(start, end);
-    if (!el.ownerDocument.execCommand("insertText", false, to) || el.value.slice(start, start + to.length) !== to) {
+    if (!write(el.ownerDocument, "insertText", to) || el.value.slice(start, start + to.length) !== to) {
       el.setRangeText(to, start, end, "end");   // no typing command here: set the value and say so, which frameworks listen for
       el.dispatchEvent(new InputEvent("input", { bubbles: true, inputType: "insertReplacementText", data: to }));
     }
@@ -75,9 +81,14 @@ class PlainBox {
   }
   insert(text) {
     const { el } = this;
-    if (el.ownerDocument.execCommand("insertText", false, text)) return;
+    if (write(el.ownerDocument, "insertText", text)) return;
     el.setRangeText(text, el.selectionStart, el.selectionEnd, "end");
     el.dispatchEvent(new InputEvent("input", { bubbles: true, inputType: "insertFromPaste", data: text }));
+  }
+  /** Take out the line break just before the caret, one the site has not been told of yet. */
+  dropBreak() {
+    const at = this.el.selectionEnd;
+    if (this.el.value[at - 1] === "\n") this.el.setRangeText("", at - 1, at, "end");
   }
   caret() { return this.el.selectionEnd; }
   setCaret(at) { this.el.setSelectionRange(at, at); }
@@ -132,12 +143,16 @@ class RichBox {
     if (!range) return false;
     this.el.focus({ preventScroll: true });
     this.select(range);
-    return this.el.ownerDocument.execCommand("insertText", false, to);
+    return write(this.el.ownerDocument, "insertText", to);
   }
   select(range) {
     const s = this.el.getRootNode().getSelection?.() ?? this.el.ownerDocument.getSelection();
     s.removeAllRanges();
     s.addRange(range);
+  }
+  dropBreak() {
+    const s = this.el.getRootNode().getSelection?.() ?? this.el.ownerDocument.getSelection(), n = s?.focusNode, at = s?.focusOffset;
+    if (n?.nodeType === Node.TEXT_NODE && this.el.contains(n) && n.data[at - 1] === "\n") n.deleteData(at - 1, 1);
   }
   /** Where the caret is in the text, or null when it is outside or in an empty line. */
   caret() {
@@ -153,10 +168,16 @@ class RichBox {
     r.collapse(true);
     this.select(r);
   }
+  /** Inside the last line. Behind it, at the end of the box itself, Firefox would start a new one. */
   caretToEnd() {
-    const r = this.el.ownerDocument.createRange();
-    r.selectNodeContents(this.el);
-    r.collapse(false);
+    let line = this.el;
+    while (line.lastElementChild?.isContentEditable && BLOCK.test(line.lastElementChild.tagName)) line = line.lastElementChild;
+    const doc = this.el.ownerDocument, r = doc.createRange(), walker = doc.createTreeWalker(line, NodeFilter.SHOW_TEXT);
+    let last = null;
+    while (walker.nextNode()) last = walker.currentNode;
+    if (last && !last.parentElement.isContentEditable) last = null;   // the name on a file or mention chip
+    if (line.lastChild?.nodeName === "BR") { r.setStartBefore(line.lastChild); r.collapse(true); }   // it only holds the last, empty line open
+    else { r.selectNodeContents(last ?? line); r.collapse(false); }
     this.select(r);
   }
   /** Paste plain text through the editor's own paste handling, so line breaks become its kind of line breaks. */
@@ -170,8 +191,8 @@ class RichBox {
     try { carried = event.clipboardData.getData("text/plain"); } catch { /* not readable: typed below */ }
     if (carried === text && !from.dispatchEvent(event)) return;
     text.split(/\r?\n/).forEach((line, i) => {   // no editor took it: type it, line by line
-      if (i) doc.execCommand("insertLineBreak");
-      if (line) doc.execCommand("insertText", false, line);
+      if (i) write(doc, "insertLineBreak");
+      if (line) write(doc, "insertText", line);
     });
   }
   selection() {
@@ -180,5 +201,5 @@ class RichBox {
   }
 }
 
-DM.editor = { boxOf, findBox, visible, onScreen, shadowOf, wrap: (el) => (el instanceof HTMLTextAreaElement ? new PlainBox(el) : new RichBox(el)) };
+DM.editor = { get writing() { return writing; }, boxOf, findBox, visible, onScreen, shadowOf, wrap: (el) => (el instanceof HTMLTextAreaElement ? new PlainBox(el) : new RichBox(el)) };
 })();

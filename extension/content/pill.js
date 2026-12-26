@@ -35,9 +35,8 @@ button:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
 .hidesel { position: fixed; height: 28px; padding: 0 12px; border: 0; border-radius: 14px; background: var(--ink); color: var(--paper); box-shadow: 0 1px 4px rgba(11, 16, 32, .2); }
 .read { background: var(--teal); }
 .dark .read { color: #06201e; }
-.alert { position: fixed; inset-inline-start: 50%; top: 16px; transform: translateX(-50%); width: min(440px, calc(100vw - 32px)); padding: 14px 16px; border-radius: 12px;
-  background: var(--paper); border: 1px solid var(--line); border-top: 4px solid var(--teal); box-shadow: 0 8px 28px rgba(11, 16, 32, .22); }
-[dir=rtl] .alert, .alert[dir=rtl] { transform: translateX(50%); }
+.alert { position: fixed; transform: translateX(-50%); width: 440px; padding: 14px 16px; border-radius: 12px;
+  background: var(--paper); border: 1px solid var(--line); border-top: 4px solid var(--teal); box-shadow: 0 8px 28px rgba(11, 16, 32, .22); overflow: auto; }
 .alert.bad { border-top-color: var(--red); }
 .alert strong { display: block; font-weight: 650; font-size: 14px; }
 .alert p { margin: 4px 0 0; font-weight: 400; text-wrap: pretty; }
@@ -46,6 +45,8 @@ button:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
 .alert button.main { background: var(--ink); color: var(--paper); border-color: var(--ink); }
 iframe { position: fixed; border: 0; border-radius: 14px; width: 372px; max-width: calc(100vw - 24px); height: 300px; box-shadow: 0 12px 40px rgba(11, 16, 32, .28);
   background: var(--paper); color-scheme: normal; }
+.finger .pill, .finger .hidesel { height: 36px; border-radius: 18px; }
+.finger .alert button { height: 44px; }
 [hidden] { display: none !important; }
 `;
 // The host is the one element of ours the page can see and touch. These win over any page style sheet, and over the browser's
@@ -63,7 +64,8 @@ class Overlay {
     this.ownStyle = this.host.style.cssText;
     const root = this.host.attachShadow({ mode: "closed" });
     const style = make("style", { textContent: CSS_TEXT });
-    this.layer = make("div", { className: "layer" });
+    this.finger = navigator.maxTouchPoints > 0;
+    this.layer = make("div", { className: this.finger ? "layer finger" : "layer" });
     this.label = make("span");
     this.pill = make("button", { className: "pill", type: "button", hidden: true }, DM.fox(20), this.label);
     this.pill.setAttribute("aria-haspopup", "dialog");
@@ -157,24 +159,40 @@ class Overlay {
   }
   snap() { this.pill.classList.remove("snap"); void this.pill.offsetWidth; this.pill.classList.add("snap"); }
 
+  /** The part of the page that is on the screen. On a phone the keyboard covers a piece of the page, and two fingers zoom into it. */
+  view() {
+    const v = globalThis.visualViewport, W = document.documentElement.clientWidth;
+    if (!v?.width) return { left: 0, top: 0, right: W, bottom: innerHeight };
+    return { left: v.offsetLeft, top: v.offsetTop, right: Math.min(W, v.offsetLeft + v.width), bottom: v.offsetTop + v.height };
+  }
+
   /** Put the pill just above the message box, at its far end; or in the bottom corner when there is no box. */
   place(box) {
     this.anchor = box;
-    const W = document.documentElement.clientWidth, H = innerHeight, w = this.pill.offsetWidth || 110;
-    let x = W - w - 16, y = H - 44;
+    const { left: L, top: T, right: W, bottom: H } = this.view(), w = this.pill.offsetWidth || 110, h = this.pill.offsetHeight || 28;
+    let x = W - w - 16, y = H - h - 16;
     if (box) {
       const r = box.getBoundingClientRect();
       if (r.width) {
-        x = Math.min(Math.max(8, DM.strings.dir === "rtl" ? r.left : r.right - w), W - w - 8);
-        y = r.top - 28 - 14;
-        if (y < 8) y = Math.min(r.bottom + 10, H - 36);
+        x = Math.max(L + 8, Math.min(DM.strings.dir === "rtl" ? r.left : r.right - w, W - w - 8));
+        y = r.top - h - 14;
+        if (y < T + 8) y = r.height > 100 ? T + 8 : Math.min(r.bottom + 10, H - h - 8);   // no room above: on the first line of a tall box, for below it is where Send sits
       }
     }
     this.move(this.pill, x, y);
-    this.move(this.select, x - (this.select.offsetWidth || 110) - 8, y);
+    const s = this.select.offsetWidth || 110;
+    if (this.finger && y - h - 8 >= T + 8) this.move(this.select, DM.strings.dir === "rtl" ? x : Math.max(L + 8, x + w - s), y - h - 8);   // Android puts its own Cut and Copy beside the pill
+    else this.move(this.select, x - s - 8 >= L + 8 ? x - s - 8 : Math.min(x + w + 8, W - s - 8), y);
+    if (!this.alertBox.hidden) {
+      this.alertBox.style.maxWidth = `${Math.round(W - L - 32)}px`;
+      const gap = H - T > 200 ? 16 : 2;   // a phone on its side with its keyboard open leaves a strip
+      this.alertBox.style.maxHeight = `${Math.round(H - T - 2 * gap)}px`;
+      this.move(this.alertBox, (L + W) / 2, T + gap);
+    }
     if (this.frame) {   // above the pill, so that the message box stays in view; it scrolls inside when there is little room
-      const fw = this.frame.offsetWidth, fh = Math.min(Math.max(120, this.wanted), Math.max(y - 16, 300), H - 16);
-      const fx = Math.min(Math.max(12, x + w - fw), W - fw - 12), fy = y - fh - 8 >= 8 ? y - fh - 8 : Math.max(8, H - fh - 8);
+      this.frame.style.maxWidth = `${Math.round(W - L - 24)}px`;
+      const fw = this.frame.offsetWidth, fh = Math.min(Math.max(120, this.wanted), Math.max(y - T - 16, 300), H - T - 16);
+      const fx = Math.max(L + 12, Math.min(x + w - fw, W - fw - 12)), fy = y - fh - 8 >= T + 8 ? y - fh - 8 : Math.max(T + 8, H - fh - 8);
       const at = [fx, fy, fh].map(Math.round).join();
       if (at === this.frameAt) return;
       this.frameAt = at;
@@ -199,6 +217,7 @@ class Overlay {
       ...(buttons.length ? [row] : []));
     this.alertBox.classList.toggle("bad", bad);
     this.alertBox.hidden = false;
+    this.place(this.anchor);
     if (ms) this.alertTimer = setTimeout(() => this.hideAlert(), ms);
   }
   hideAlert(kind) { if (!kind || kind === this.alertKind) { this.alertBox.hidden = true; this.alertKind = null; } }
@@ -236,6 +255,12 @@ class Overlay {
   sizePanel(h) { this.wanted = h; if (this.frame) this.place(this.anchor); }
   closePanel() { clearInterval(this.pulse); this.sight?.disconnect(); this.frame?.remove(); this.frame = null; }
   get panelOpen() { return !!this.frame; }
+  /** On a small screen the panel lies over the box: who goes on writing wants to see the box. */
+  covers(el) {
+    if (!this.frame) return false;
+    const a = this.frame.getBoundingClientRect(), b = el.getBoundingClientRect();
+    return Math.min(a.right, b.right) - Math.max(a.left, b.left) > 20 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 12;
+  }
   owns(event) { return event.composedPath().includes(this.host); }
 }
 

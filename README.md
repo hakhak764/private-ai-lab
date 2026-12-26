@@ -53,7 +53,8 @@ values, in a window the site can't look into. No account, no server, no network 
 ![A message is typed and sent; the chat receives placeholders; the answer is read with the real values](docs/assets/extension/demo.gif)
 
 It is not in a store yet. In Chrome, Edge or Brave on a computer: download this repository, open `chrome://extensions`, switch on
-**Developer mode**, press **Load unpacked** and choose the `extension` folder. Firefox works too.
+**Developer mode**, press **Load unpacked** and choose the `extension` folder. Firefox works too, and on Android it is the browser to
+use ([how, and what is still missing](docs/BROWSER_EXTENSION.md#on-a-phone)).
 
 It runs in a real browser in our tests, on stand-in pages with the same kinds of editor, not yet on the live sites. Like every use
 of the rules, it misses some names. All 15 sites, numbers, limits, security design and a comparison with similar extensions:

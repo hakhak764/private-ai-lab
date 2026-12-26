@@ -2,7 +2,7 @@
 
     python extension-tools/build.py           # manifest.json, icons, _locales
     python extension-tools/build.py --check   # fail if a committed file is stale (CI)
-    python extension-tools/build.py --pack    # dist/datamuzzle-chrome-<version>.zip and dist/datamuzzle-firefox-<version>.zip
+    python extension-tools/build.py --pack    # dist/: the package for Chrome, the one for Firefox (computer and Android), and the source that Mozilla asks for
 
 The site list lives in extension/content/sites.js only; the manifest's addresses are generated from it, so the permissions
 the browser asks for can never be wider than the sites the code knows.
@@ -80,18 +80,30 @@ def outputs() -> dict[Path, str]:
     return out
 
 
+def zipped(target: Path, files: dict[str, bytes]) -> Path:   # same input, same bytes
+    with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
+        for name, data in sorted(files.items()):
+            z.writestr(zipfile.ZipInfo(name, date_time=(2026, 1, 1, 0, 0, 0)), data, zipfile.ZIP_DEFLATED)
+    return target
+
+
+def pack_source(dist: Path) -> Path:
+    """Mozilla builds the add-on again from this, because detector.js is generated from the Python rules. No tests, no test files."""
+    files = [p for folder in ("extension", "gateway", "integrations") for p in (ROOT / folder).rglob("*") if p.is_file() and "__pycache__" not in p.parts and (folder == "extension" or p.suffix in (".py", ".txt", ".json", ".md") or p.name == "LICENSE")]
+    files += [ROOT / "LICENSE", ROOT / "extension-tools/build.py", ROOT / "extension-tools/py2js.py", ROOT / "extension-tools/make_icons.py", ROOT / "extension-tools/store/BUILD-FROM-SOURCE.md"]
+    out = {p.relative_to(ROOT).as_posix(): p.read_bytes() for p in files}
+    out["README.md"] = (ROOT / "extension-tools/store/BUILD-FROM-SOURCE.md").read_bytes()
+    return zipped(dist / f"datamuzzle-source-{VERSION}.zip", out)
+
+
 def pack() -> list[Path]:
     dist = ROOT / "dist"
     dist.mkdir(exist_ok=True)
-    made = []
+    made = [pack_source(dist)]
     for browser in ("chrome", "firefox"):
-        target = dist / f"datamuzzle-{browser}-{VERSION}.zip"
-        with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
-            for f in sorted(p for p in EXT.rglob("*") if p.is_file()):
-                name = f.relative_to(EXT).as_posix()
-                data = json.dumps(manifest(browser), ensure_ascii=False, indent=2).encode() if name == "manifest.json" else f.read_bytes()
-                z.writestr(zipfile.ZipInfo(name, date_time=(2026, 1, 1, 0, 0, 0)), data, zipfile.ZIP_DEFLATED)   # same input, same bytes
-        made.append(target)
+        files = {f.relative_to(EXT).as_posix(): f.read_bytes() for f in EXT.rglob("*") if f.is_file()}
+        files["manifest.json"] = json.dumps(manifest(browser), ensure_ascii=False, indent=2).encode()
+        made.append(zipped(dist / f"datamuzzle-{browser}-{VERSION}.zip", files))
     return made
 
 

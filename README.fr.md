@@ -56,7 +56,8 @@ vraies valeurs, dans une fenêtre que le site ne peut pas lire. Ni compte, ni se
 
 Elle n'est pas encore dans une boutique. Dans Chrome, Edge ou Brave sur ordinateur : téléchargez ce dépôt, ouvrez
 `chrome://extensions`, activez le **Mode développeur**, cliquez sur **Charger l'extension non empaquetée** et choisissez le dossier
-`extension`. Firefox fonctionne aussi.
+`extension`. Firefox fonctionne aussi, et sur Android c'est le navigateur à utiliser
+([comment, et ce qui manque encore, en anglais](docs/BROWSER_EXTENSION.md#on-a-phone)).
 
 Nos tests la font tourner dans un vrai navigateur, sur des pages d'essai munies des mêmes types d'éditeur, pas encore sur les vrais
 sites. Comme partout avec les règles, certains noms lui échappent. Les 15 sites, les chiffres, les limites, la conception de sécurité

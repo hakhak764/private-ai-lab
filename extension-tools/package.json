@@ -6,9 +6,11 @@
   "scripts": {
     "unit": "node --test unit/*.test.mjs",
     "files": "node --test files/*.test.mjs",
+    "keyboard": "node --test keyboard/*.test.mjs",
     "fixtures": "esbuild fixtures/app.jsx --bundle --minify --format=iife --jsx=automatic --define:process.env.NODE_ENV='\"production\"' --outfile=fixtures/app.bundle.js",
     "e2e": "npm run fixtures && playwright test -c e2e/playwright.config.mjs",
     "firefox": "npm run fixtures && node e2e/firefox.mjs",
+    "android": "npm run fixtures && node e2e/android.mjs",
     "screens": "npm run fixtures && playwright test -c e2e/screens.config.mjs"
   },
   "devDependencies": {
@@ -18,6 +20,7 @@
     "@playwright/test": "1.66.1",
     "@xmldom/xmldom": "0.9.12",
     "esbuild": "0.28.2",
+    "jsdom": "31.3.0",
     "lexical": "0.54.0",
     "pdfjs-dist": "6.5.438",
     "prosemirror-commands": "1.7.3",

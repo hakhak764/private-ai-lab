@@ -114,9 +114,18 @@ function report(state, n = 0) {
 // ================================================================ hiding
 
 const squash = (s) => s.replace(/[\s\ufffc\u200b\ufeff]+/g, "");
+/** Put a placeholder in the place of a word that is still open on the keyboard, and the keyboard writes over it. Leaving the box for a moment closes the word. */
+async function closeWord(el) {
+  if (!composing) return;
+  el.blur();
+  for (let i = 0; i < 15 && composing; i++) await wait(20);
+  composing = false;
+  el.focus({ preventScroll: true });
+}
 /** Hide everything, let the site's editor settle, and check its text again. Resolves to true only when the box is clean. */
 async function hideAll(ed) {
-  if (!DM.editor.onScreen(ed.el)) return false;   // a page can keep a box of its own out of sight and ask about it
+  if (!DM.editor.onScreen(ed.el, overlay?.host)) return false;   // a page can keep a box of its own out of sight and ask about it
+  await closeWord(ed.el);
   const raw = ed.read(), first = look(ed, true), wanted = DM.plan.apply(raw, first.edits).trimEnd(), before = squash(first.real), caret = ed.caret(), at = caret === null ? null : first.realAt(caret);
   if (first.edits.length) stood = first.edits.map((e) => e.from);
   for (let now = first, pass = 0; pass < 4; pass++) {
@@ -200,15 +209,15 @@ const stop = (e) => { e.preventDefault(); e.stopImmediatePropagation(); };
  * may be the script's doing even when the event reads as trusted. So may a click, which a browser can make from another one (a label
  * and its button): it counts once, right after a mouse button, a finger, Enter or Space went down on that very place.
  */
-let down = { at: -1e9, on: [] };          // when that was, and what was under it, from the inside out
+let down = { at: -1e9, on: [], kind: "mouse" };   // when that was, what was under it, from the inside out, and with what (mouse, touch, pen)
 const clicked = new WeakSet();            // the clicks that followed
 const byHand = (e) => e.isTrusted && e.type !== "submit" && (e.type !== "click" || clicked.has(e));
 const typing = (el) => !!boxOf(el) || (el instanceof HTMLInputElement && !/^(?:button|submit|reset|checkbox|radio|image)$/.test(el.type));   // a space in a text presses nothing
 function notePress(e) {
   if (!e.isTrusted) return;
   const now = performance.now();
-  if (e.type === "pointerdown" || (e.type === "keydown" && (e.key === "Enter" || e.key === " ") && !typing(e.composedPath()[0]))) down = { at: now, on: e.composedPath() };
-  else if (e.type === "click") { if (now - down.at < 5000 && down.on.includes(e.composedPath()[0])) clicked.add(e); down = { at: -1e9, on: [] }; }
+  if (e.type === "pointerdown" || (e.type === "keydown" && (e.key === "Enter" || e.key === " ") && !typing(e.composedPath()[0]))) down = { at: now, on: e.composedPath(), kind: e.pointerType || "mouse" };
+  else if (e.type === "click") { if (now - down.at < 5000 && down.on.includes(e.composedPath()[0])) clicked.add(e); down = { ...down, at: -1e9, on: [] }; }
 }
 let gesture = { at: -1e9, used: true };   // the last real press that may send: Enter in the message box, or a click on a button
 /** Does this box hold something still visible that should be hidden? A box that can't be checked counts as yes. */
@@ -231,19 +240,80 @@ function onKey(e) {
   const el = boxOf(e.composedPath()[0]);
   if (!el) return noticeBlind(e);
   const { ctrlKey, metaKey, altKey, shiftKey } = e;
+  if (e.key === "Enter" && e.isTrusted) entered = performance.now();
   if (e.key !== "Enter" || e.isComposing || e.keyCode === 229 || (shiftKey && !ctrlKey && !metaKey && !altKey)) return;   // Shift+Enter is a new line everywhere
   if (resending) return;
   if (busy || pressed) { heldEnter = true; return stop(e); }
   if (!unsafe(el, e) && settled()) return;
   heldEnter = e.isTrusted;
-  const target = e.composedPath()[0];
-  const resend = (box) => {
-    const to = target.isConnected && box.contains(target) ? target : box;
-    const fire = (type) => to.dispatchEvent(new KeyboardEvent(type, { key: "Enter", code: "Enter", keyCode: 13, which: 13, ctrlKey, metaKey, altKey, shiftKey, bubbles: true, cancelable: true, composed: true }));
-    if (fire("keydown") && !(ctrlKey || metaKey || altKey)) document.execCommand("insertLineBreak");   // nobody took it: here Enter is a new line
-    fire("keypress"); fire("keyup");
-  };
-  hold(e, el, resend);
+  hold(e, el, enterAgain(e.composedPath()[0], { ctrlKey, metaKey, altKey, shiftKey }));
+}
+const enterAgain = (target, keys = {}) => (box) => {
+  const to = target.isConnected && box.contains(target) ? target : box;
+  const fire = (type) => to.dispatchEvent(new KeyboardEvent(type, { key: "Enter", code: "Enter", keyCode: 13, which: 13, ...keys, bubbles: true, cancelable: true, composed: true }));
+  if (fire("keydown") && !(keys.ctrlKey || keys.metaKey || keys.altKey)) document.execCommand("insertLineBreak");   // nobody took it: here Enter is a new line
+  fire("keypress"); fire("keyup");
+};
+
+/**
+ * A phone's keyboard keeps the last word open until the next space. Enter on an open word is no key press then: the word is written
+ * once more with a line break at its end, and sites that know this send the message. So the site is told later, and of the word
+ * alone: the break is taken out, the word is closed the way the browser does it, the box is hidden, and Enter is given again as a key.
+ */
+let composing = false, brokenOff = null;   // brokenOff: the box whose Enter is being held
+/** Is this the word with its break? Asked at each of its events: a keyboard may also correct the word, and the text is the old one until "input". */
+function noteBreak(e) {
+  if (brokenOff || !(e.isTrusted || busy) || !on() || overlay.owns(e) || resending || !/[\r\n]$/.test(e.data ?? "")) return;
+  const target = e.composedPath()[0], el = boxOf(target);
+  if (!el || !(busy || pressed || unsafe(el, e) || !settled())) return;
+  const held = brokenOff = { el, target, word: e.data.replace(/[\r\n]+$/, ""), ended: false };
+  setTimeout(() => { if (brokenOff === held) breakOff(); }, 400);   // a keyboard that writes the break and leaves the word open
+}
+/** Our own edits fire trusted events too. Those must get through, or the site's copy of the text keeps the real values. */
+const holds = (e) => !!brokenOff && e.isTrusted && !DM.editor.writing;
+function onCompose(e) {
+  const end = e.type === "compositionend";
+  if (!e.isTrusted && !end) return;   // Chromium's own end reads as made by a script
+  composing = !end;
+  if (e.type === "compositionstart") { if (brokenOff) breakOff(); return; }
+  noteBreak(e);
+  if (!brokenOff) return;
+  e.stopImmediatePropagation();
+  if (end && !brokenOff.ended) { brokenOff.ended = true; setTimeout((held) => { if (brokenOff === held) breakOff(); }, 0, brokenOff); }   // Firefox has one more "input" to give, in this same turn
+}
+function breakOff() {
+  const { el, target, word, ended } = brokenOff, said = { data: word, bubbles: true, composed: true };
+  brokenOff = null;
+  try { wrap(el).dropBreak(); } catch (err) { failure = err; }
+  if (ended) {
+    target.dispatchEvent(new CompositionEvent("compositionend", said));
+    target.dispatchEvent(new InputEvent("input", { ...said, inputType: "insertCompositionText" }));
+  }
+  if (!busy && !pressed) hideAndSend(el, enterAgain(target));
+}
+/** What reaches the box without a key we were told of: the clipboard that a phone keyboard has of its own, which writes its text in one go, and a new line. */
+let entered = -1e9;   // when Enter last came as a key
+function onBeforeInput(e) {
+  if (holds(e)) return e.stopImmediatePropagation();
+  if (!on() || !e.isTrusted || !e.cancelable || DM.editor.writing || resending || overlay.owns(e)) return;
+  const el = boxOf(e.composedPath()[0]);
+  if (!el) return;
+  if (pasted(e)) putIn(e, el, e.data);
+  else if (/^insert(?:Paragraph|LineBreak)$/.test(e.inputType) && performance.now() - entered > 1000 && (busy || pressed || unsafe(el, e) || !settled())) { stop(e); if (!busy && !pressed) hideAndSend(el, () => document.execCommand(e.inputType)); }
+}
+const pasted = (e) => navigator.maxTouchPoints > 0 && e.inputType === "insertText" && e.data?.length > 2;
+/** Text that comes in one go: its private values are hidden before the site has it. Returns whether it was held back. */
+function putIn(e, el, text, more = () => false) {
+  const earlier = vault.byTag.size, p = DM.plan.plan(text, vault, allowed, active(), true, meter);
+  if (!p.edits.length && !more()) return false;
+  stop(e);                                          // the site never sees the real values
+  if (!el) { overlay.alert("stopped", vars(), [["alert.close"]], { bad: true }); return true; }
+  if (el !== boxOf(e.composedPath()[0])) { el.focus(); wrap(el).caretToEnd?.(); }
+  wrap(el).insert(DM.plan.apply(text, p.edits));
+  if (p.items.length) celebrate(p.items.length);
+  if (!p.compared && earlier) tooLong();
+  soon();
+  return true;
 }
 
 // A site may send on key up, on mouse down or on touch rather than on click. While a press is being held, it sees none of these.
@@ -313,8 +383,17 @@ function onClick(e) {
 /** The whole press, for a site that saw none of it: some act on pointer or mouse down, not on click. */
 function pressAgain(button) {
   const r = button.getBoundingClientRect(), init = { bubbles: true, cancelable: true, composed: true, clientX: r.x + r.width / 2, clientY: r.y + r.height / 2 };
-  for (const type of ["pointerdown", "mousedown", "pointerup", "mouseup"])
-    button.dispatchEvent(new (type[0] === "p" ? PointerEvent : MouseEvent)(type, { ...init, buttons: type.endsWith("down") ? 1 : 0, ...(type[0] === "p" ? { pointerId: 1, pointerType: "mouse", isPrimary: true } : {}) }));
+  const fire = (type) => button.dispatchEvent(new (type[0] === "p" ? PointerEvent : MouseEvent)(type, { ...init, buttons: type.endsWith("down") ? 1 : 0, ...(type[0] === "p" ? { pointerId: 1, pointerType: down.kind, isPrimary: true } : {}) }));
+  if (down.kind === "touch" && globalThis.TouchEvent) {   // a finger: the mouse events and the click follow only when the site did not take the touch
+    const finger = new Touch({ identifier: 1, target: button, clientX: init.clientX, clientY: init.clientY });
+    const touch = (type, on) => button.dispatchEvent(new TouchEvent(type, { bubbles: true, cancelable: true, composed: true, touches: on, targetTouches: on, changedTouches: [finger] }));
+    fire("pointerdown");
+    let left = touch("touchstart", [finger]);
+    fire("pointerup");
+    left = touch("touchend", []) && left;
+    if (!left) return;
+    fire("mousedown"); fire("mouseup");
+  } else for (const type of ["pointerdown", "mousedown", "pointerup", "mouseup"]) fire(type);
   button.click();
 }
 function onSubmit(e) {
@@ -362,22 +441,14 @@ function onPaste(e) {
   if (!text && (!html || data.files.length)) return void files.handle(e);   // a file or a copied picture
   const parts = html ? takeApart(html) : null;
   text ||= parts.words;
-  const earlier = vault.byTag.size, p = DM.plan.plan(text, vault, allowed, active(), true, meter), masked = DM.plan.apply(text, p.edits);
-  if (!p.edits.length && !(parts && carriesMore(parts))) { files.handle(e); return soon(); }
   // Only the plain text goes in. Copying from Excel or Word also puts a picture of the cells on the clipboard: left out too.
-  stop(e);                                          // the site never sees the real values
-  if (!el) return overlay.alert("stopped", vars(), [["alert.close"]], { bad: true });
-  if (el !== boxOf(target)) { el.focus(); wrap(el).caretToEnd?.(); }
-  wrap(el).insert(masked);
-  if (p.items.length) celebrate(p.items.length);
-  if (!p.compared && earlier) tooLong();
-  soon();
+  if (!putIn(e, el, text, () => !!parts && carriesMore(parts))) { files.handle(e); soon(); }
 }
 
 // Typing that lands somewhere we can't read (a closed shadow root, another frame, a drawn box): say so, loudly.
 let blind = false, blindKeys = [];
 function noticeBlind(e) {
-  if (!e.isTrusted || e.key?.length !== 1 || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (!e.isTrusted || !(e.key?.length === 1 || e.keyCode === 229) || e.ctrlKey || e.metaKey || e.altKey) return;   // 229: a phone's keyboard does not say which letter
   const el = e.composedPath()[0];
   if (!(el instanceof HTMLElement) || el === document.body || el === document.documentElement || el.matches("input, button, select, a, [role=menu], [role=listbox], [role=button], [role=menuitem], [role=option]")) return;
   const custom = el.tagName.includes("-") || el.matches("canvas, iframe, object, embed, [role=textbox]") || !!DM.editor.shadowOf(el);
@@ -397,7 +468,7 @@ function onBlur(e) {
   if (e.target !== window || !on()) return;
   setTimeout(() => {
     const f = document.activeElement, r = f instanceof HTMLIFrameElement && f.getBoundingClientRect();
-    if (r && !box && r.width > 300 && r.height > 60 && r.height < 320 && r.bottom > innerHeight * .6) goBlind();   // it sits where a message box sits
+    if (r && !box && r.width > Math.min(300, innerWidth * .7) && r.height > 60 && r.height < 320 && r.bottom > innerHeight * .6) goBlind();   // it sits where a message box sits
   }, 0);
 }
 
@@ -426,10 +497,26 @@ const files = new DM.Files({
   folder() { overlay.alert("folder", vars(), [["alert.close"]], { ms: 9000 }); },
   unread(list) { overlay.alert("unread", { ...vars(), file: list.slice(0, 3).map((f) => f.name).join(", ") + (list.length > 3 ? ` +${list.length - 3}` : "") }, [["alert.close"]], { ms: 9000 }); },
 });
+const onInput = (e) => { if (e.inputType === "insertCompositionText") noteBreak(e); if (holds(e)) e.stopImmediatePropagation(); else onFile(e); };
 const onFile = (e) => { if (on()) files.handle(e); };
 
 // ================================================================ the panel (an extension page in a frame)
 
+/** Opened with a finger while the keyboard is up: let the keyboard go first, or the panel moves under the finger a moment later. */
+let opening = false;
+async function openPanelByHand(view) {
+  const el = document.activeElement, screen = globalThis.visualViewport;
+  if (opening) return;
+  opening = true;
+  if (down.kind === "touch" && screen && boxOf(el)) {
+    const height = screen.height;
+    el.blur();
+    for (let i = 0; i < 12 && screen.height === height; i++) await wait(50);
+    for (let last = 0; last !== screen.height; await wait(120)) last = screen.height;
+  }
+  opening = false;
+  if (!pendingFile) openPanel(view);   // a question about a file came first
+}
 function openPanel(view) {
   panelView = view;
   if (dead()) return orphaned();
@@ -512,7 +599,8 @@ function orphaned() {   // the extension was updated under this page: hiding sti
 
 let overlay = null, replies = null;
 const GESTURES = new Set(["keydown", "pointerdown", "click", "paste"]);
-const HANDLERS = { keydown: onKey, keyup: onKeyUp, blur: onBlur, pointerdown: onPress, click: onClick, submit: onSubmit, paste: onPaste, drop: onFile, input: onFile, change: onFile };
+const HANDLERS = { keydown: onKey, keyup: onKeyUp, blur: onBlur, pointerdown: onPress, click: onClick, submit: onSubmit, paste: onPaste, drop: onFile, input: onInput, change: onFile,
+  compositionstart: onCompose, compositionupdate: onCompose, compositionend: onCompose, beforeinput: onBeforeInput };
 for (const type of ["mousedown", "mouseup", "pointerup", "touchstart", "touchend"]) HANDLERS[type] = onHeldPointer;
 function caught(e) {
   notePress(e);
@@ -548,7 +636,7 @@ function broken(e, err) {
   failure = err;
   if (resending || !on()) return;
   const target = e.composedPath()[0];
-  let sends = e.type === "submit" || (e.type === "keydown" && e.key === "Enter" && !e.isComposing && !!boxOf(target)) || (e.type === "paste" && !(target instanceof HTMLInputElement))
+  let sends = e.type === "submit" || (e.type === "keydown" && e.key === "Enter" && !e.isComposing && !!boxOf(target)) || ((e.type === "paste" || (e.type === "beforeinput" && e.isTrusted && e.cancelable && pasted(e))) && !(target instanceof HTMLInputElement))
     || (["drop", "input", "change"].includes(e.type) && !!(target?.files ?? e.dataTransfer?.files)?.length);
   if (e.type === "click") { try { sends = !!sendTarget(target); } catch { sends = true; } }
   if (!sends) return;
@@ -559,9 +647,9 @@ function broken(e, err) {
 function startOverlay() {
   if (overlay) return;
   overlay = new DM.Overlay({
-    onOpen: () => (overlay.panelOpen ? closePanel() : openPanel("message")),
+    onOpen: () => (overlay.panelOpen ? closePanel() : openPanelByHand("message")),
     onHideSelection: hideSelection,
-    onRead: () => { readReply = replies.latest; openPanel("reply"); },
+    onRead: () => { readReply = replies.latest; openPanelByHand("reply"); },
   });
   overlay.onEvicted = () => report("blind");
   overlay.onCovered = closePanel;
@@ -586,7 +674,7 @@ function ready() {
   replies = new DM.Replies({ vault, site, isBox: (n) => !!boxOf(n), onChange: (r) => overlay.placeRead(on() ? r : null) });
   replies.start();
   overlay.theme();
-  document.addEventListener("input", (e) => { const el = boxOf(e.composedPath()[0]); if (el && el !== box?.el && !el.closest("[role=dialog]")) adopt({ el, exact: false }); soon(); }, true);
+  document.addEventListener("input", (e) => { const el = boxOf(e.composedPath()[0]); if (el && el !== box?.el && !el.closest("[role=dialog]")) adopt({ el, exact: false }); if (el && panel && !pendingFile && e.isTrusted && !DM.editor.writing && overlay.covers(el)) closePanel(); soon(); }, true);
   document.addEventListener("focusin", (e) => { const el = boxOf(e.composedPath()[0]); if (el) { blind = false; blindKeys = []; overlay.hideAlert("blind"); if (!el.closest("[role=dialog]")) adopt({ el, exact: false }); soon(0); } }, true);
   document.addEventListener("selectionchange", onSelection);
   document.addEventListener("pointerdown", (e) => { if (panel && !pendingFile && !overlay.owns(e)) closePanel(); }, true);
@@ -594,6 +682,7 @@ function ready() {
   const follow = () => { frame ||= requestAnimationFrame(() => { frame = 0; overlay.place(box?.el); overlay.placeRead(on() ? replies.latest : null); }); };
   addEventListener("scroll", follow, { capture: true, passive: true });
   addEventListener("resize", follow, { passive: true });
+  for (const type of ["resize", "scroll"]) globalThis.visualViewport?.addEventListener(type, follow, { passive: true });   // a phone's keyboard comes and goes, two fingers zoom
   // chat sites swap the box, the conversation and the theme without loading a page
   let text = null;
   setInterval(() => {
@@ -605,6 +694,13 @@ function ready() {
     if (now === null || now !== text) { text = now; refresh(); } else follow();
   }, 1000);
   refresh();
+  warmUp();
+}
+/** The browser prepares each rule the first time it is used: on a phone that takes up to a second, in which letters come late. So use them all once, bit by bit, while nothing else happens. */
+function warmUp(left = ["A", "Call Mr Karim Haddad on +974 5512 3456 today", "Nom : Durand, mot de passe : tournesol", "هاتف السيد خالد بن عمر 98123456 الآن"]) {
+  if (!left.length) return;
+  const next = () => { try { DM.plan.plan(left[0], nobody, new Set(), settings, false); } catch { /* the first real look will say so */ } warmUp(left.slice(1)); };
+  globalThis.requestIdleCallback ? requestIdleCallback(next, { timeout: 2000 }) : setTimeout(next, 200);
 }
 
 chrome.runtime.onConnect.addListener((port) => {

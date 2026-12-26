@@ -4,6 +4,11 @@ Texts for the Chrome Web Store, Edge Add-ons and addons.mozilla.org. Packages: `
 `packages` artifact of the latest [extension workflow](https://github.com/hakhak764/DataMuzzle/actions/workflows/extension.yml) run.
 Submitting needs the publisher's own developer account.
 
+**Signed by Mozilla without a listing** (what a phone needs): on addons.mozilla.org choose "On your own", upload
+`datamuzzle-firefox-<version>.zip`, tick Firefox and Firefox for Android, answer "yes" to the question about source code and upload
+`datamuzzle-source-<version>.zip`. If there is a box for reviewers, paste the note below. Mozilla sends an email when the signed
+file is ready.
+
 ## Name and summary
 
 **DataMuzzle**
@@ -49,7 +54,7 @@ Collects nothing, sells nothing, shares nothing. All answers in the "data usage"
 
 `extension/detector/detector.js` is generated from the Python rules in `gateway/` by `extension-tools/py2js.py`. It is not minified.
 `extension/vendor/pdfjs/` is Mozilla's PDF.js 6.5.438, the published `legacy/build/*.min.mjs` of the npm package `pdfjs-dist`, unchanged.
-To rebuild it and compare: `python extension-tools/py2js.py --check`. To try the extension: open any listed site, type
+To rebuild the package from the source zip: its README.md, two commands. To try the extension: open any listed site, type
 `Call Mr Karim Haddad on +974 5512 3456` and press Enter; the message goes out as `Call Mr [NAME_…] on [PHONE_…]`.
 
 ## Pictures
