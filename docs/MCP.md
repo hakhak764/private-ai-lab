@@ -147,9 +147,10 @@ Command-line flags. No tool argument can change them. (An agent that may edit yo
 | `--profile dev` | `full` | quieter on source code: skips places, numbers without a label such as "phone", and `password: sunshine` (letters only). Not for customer data |
 | `--restore off` / `on` | `ask` | `off` removes the restore tool. `on` writes restored files **without asking**, so a hostile document could cause one: only for a folder no other tool can read |
 
-Two optional environment variables work as in the gateway: `TERMS_DIR` (your own confidential words, one per line, in `_all.txt` or
-`mcp.txt`) and `TAGGER_MODEL` (the learned name detector of [docs/18](18-learned-tagger.md)). Put them in the `env` block of the app's
-settings. If either is set but cannot be used, every check fails with an error; it never passes for "nothing found".
+Three optional environment variables work as in the gateway: `TERMS_DIR` (your own confidential words, one per line, in `_all.txt` or
+`mcp.txt`), `TAGGER_MODEL` (the learned name detector of [docs/18](18-learned-tagger.md)) and `HIDE_SALARIES=1` (also hides what people
+earn, [docs/29](29-salaries.md)). Put them in the `env` block of the app's
+settings. If one of the first two is set but cannot be used, every check fails with an error; it never passes for "nothing found".
 
 ## Honest numbers and limits
 

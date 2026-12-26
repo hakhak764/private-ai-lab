@@ -30,7 +30,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from gateway.pii import Entity, add_cells, detect  # noqa: E402  (AGPL core, run locally)
+from gateway.pii import Entity, add_cells, detect, hide_salaries, salaries  # noqa: E402  (AGPL core, run locally)
 from gateway.rules.country_patterns import _fold_lookalikes  # noqa: E402  (MIT rule pack)
 from gateway.rules.tables import message_spans  # noqa: E402  (MIT rule pack)
 
@@ -124,10 +124,22 @@ def find(text: str, prof: str | None = None) -> list[Entity]:
     prof = prof or profile()
     if not text or not text.strip():
         return []
-    found = detect(text, tables=False)
+    found = detect(text, tables=False, amounts=False)
     cells = message_spans(text, prof, [(e.type, e.start, e.end) for e in found])   # the title of a column is label enough, in any profile
     cells = around_placeholders(text, cells, PLACEHOLDER)   # the masked copy of a table, sent again
-    return add_cells(text, [e for e in found if keep(text, e, prof)], cells)
+    found = add_cells(text, [e for e in found if keep(text, e, prof)], cells)
+    if not hide_salaries():
+        return found
+    # After keep(): detect() takes "1450.500<tab>140.408" for a phone or a card, keep() lets that go, and it can still be what somebody earns.
+    taken = bytearray(len(text))
+    for e in found:
+        taken[e.start:e.end] = b"\1" * (e.end - e.start)
+    for a in salaries(text):
+        for m in re.finditer(rb"\0+", taken[a.start:a.end]):
+            s, t = a.start + m.start(), a.start + m.end()
+            if any(c.isdigit() for c in text[s:t]):
+                found.append(Entity("AMOUNT", s, t, text[s:t]))
+    return sorted(found, key=lambda e: e.start)
 
 
 def around_placeholders(text: str, spans: list[tuple[str, int, int]], placeholder: re.Pattern) -> list[tuple[str, int, int]]:
@@ -152,6 +164,8 @@ def distinctive(kind: str, value: str) -> bool:
     """Is a value worth hiding wherever it appears? "Mehdi Trabelsi" and "98452117" are; "admin" and "sha256" are not."""
     if kind == "PER":
         return 6 <= len(value) <= 200 and " " in value.strip()
+    if kind == "AMOUNT":   # a round one can be a price elsewhere
+        return sum(c.isdigit() for c in value) > 5 and re.search(r"[.,\u066b](?![0٠]+$)\d{2,3}$", value) is not None
     if kind == "SECRET":
         return 8 <= len(value) <= 200 and re.search(r"\d|[^\w\s.,:;/()\-]", value) is not None
     return 6 <= len(value) <= 200 and any(c.isdigit() for c in value)
@@ -169,7 +183,7 @@ def occurrences(text: str, values: dict[str, str], lengths: dict[str, set[int]] 
         for length in lengths.get(text[i:i + 6], ()):
             j = i + length
             v = text[i:j]
-            if j <= n and v in values and not (j < n and v[-1].isalnum() and text[j].isalnum()):
+            if j <= n and v in values and not (j < n and v[-1].isalnum() and text[j].isalnum()) and not (values[v] == "AMOUNT" and re.search(r"\d[ .,'\u00a0\u202f]$", text[max(0, i - 2):i])):
                 out.append((values[v], i, j))
     return out
 
@@ -287,8 +301,9 @@ class Vault:
             self._look_for(e.type, e.value)
         # A password recognised under its title in users.csv comes back without the title: "grep ada users.csv"
         again = occurrences(text, self.wanted, self.lengths)
-        begins, ends = [e.start for e in found], list(itertools.accumulate((e.end for e in found), max))
-        again = [(k, a, b) for k, a, b in again if (i := bisect.bisect_right(ends, a)) == len(found) or b <= begins[i] or (
+        hard = [e for e in found if e.type != "AMOUNT"]   # an amount is no edge: an account number and the wage beside it both go
+        begins, ends = [e.start for e in hard], list(itertools.accumulate((e.end for e in hard), max))
+        again = [(k, a, b) for k, a, b in again if (i := bisect.bisect_right(ends, a)) == len(hard) or b <= begins[i] or (
             a <= begins[i] and ends[bisect.bisect_left(begins, b) - 1] <= b)]   # apart from what is found, or all around it
         apart, last = [], 0
         for e in add_cells(text, found, around_placeholders(text, again, PLACEHOLDER)):

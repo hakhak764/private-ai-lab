@@ -22,12 +22,14 @@ class Lazy {
   get rx() { return (this.made ??= new RegExp(this.source.replace(/\\p\{([wld])\}/g, (_, k) => this.sets[k]), "dgu")); }
 }
 const ready = (rx) => (rx instanceof Lazy ? rx.rx : rx);
+// match() and fullmatch() start at the first character: without the flag y, one that fails would be tried again from every other.
+const FIRST = new WeakMap();
+function first(rx) { rx = ready(rx); if (!FIRST.has(rx)) FIRST.set(rx, new RegExp(rx.source, `${rx.flags}y`)); return FIRST.get(rx); }
 function exec(rx, text, from = 0) { rx = ready(rx); rx.lastIndex = from; const m = rx.exec(text); return m && new Match(m); }
 
 const SPACE = "\\t-\\r\\x1c-\\x20\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000";
 const WS_RUN = new RegExp(`[${SPACE}]+`, "u");
-const LEAD = new RegExp(`^[${SPACE}]+`, "u");
-const TRAIL = new RegExp(`[${SPACE}]+$`, "u");
+const BLANK = new RegExp(`[${SPACE}]`, "u");
 const ZEROS = [];   // code points of the digit zero in every BMP script except ASCII, filled on first use
 
 function digitValue(ch) {   // unicodedata.decimal for a BMP decimal digit
@@ -108,8 +110,8 @@ const py = {
   },
 
   // ---- strings
-  split: (s) => s.replace(LEAD, "").replace(TRAIL, "").split(WS_RUN).filter((w, i, all) => w !== "" || all.length > 1),
-  strip: (s) => s.replace(LEAD, "").replace(TRAIL, ""),
+  split: (s) => py.strip(s).split(WS_RUN).filter((w, i, all) => w !== "" || all.length > 1),
+  strip(s) { let a = 0, b = s.length; while (a < b && BLANK.test(s[a])) a++; while (b > a && BLANK.test(s[b - 1])) b--; return s.slice(a, b); },   // /\s+$/ would start over at every space
   rstrip(s, chars) { let n = s.length; while (n && chars.includes(s[n - 1])) n--; return s.slice(0, n); },
   join: (sep, x) => [...x].join(sep),
   lower: (s) => s.toLowerCase(),
@@ -144,7 +146,7 @@ const py = {
   },
   findall(rx, text) { const out = []; for (const m of py.finditer(rx, text)) out.push(m.group()); return out; },
   search: (rx, text) => exec(rx, text),
-  match(rx, text) { const m = exec(rx, text); return m && m.m.index === 0 ? m : null; },
+  match: (rx, text) => exec(first(rx), text),
   fullmatch: (rx, text) => py.match(rx, text),
   sub: (rx, repl, text) => { rx = ready(rx); rx.lastIndex = 0; return text.replace(rx, typeof repl === "string" ? () => repl : (...a) => repl({ m: a })); },
   group: (m, g = 0) => (m instanceof Match ? m.group(g) : m.m[g] ?? null),

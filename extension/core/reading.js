@@ -173,6 +173,7 @@ function distinctive(type, v) {
   if (type === "EMAIL") return v.includes("@");
   if (type === "SECRET" || type === "ENCODED") return !/\s/.test(v) && (/\p{L}/u.test(v) && /\p{Nd}/u.test(v) || v.length >= 8 && /\p{Nd}|[^\p{L}\p{N}_.,:;/()\-]/u.test(v));
   if (type === "LOC") return false;
+  if (type === "AMOUNT") return digits(v) > 5 && /[.,\u066b](?![0٠]+$)\p{Nd}{2,3}$/u.test(v);
   return digits(v) >= (/^(?:NATID|STAFFID|PASSPORT|PLATE)$/.test(type) ? 5 : 6) && !/\p{L}{3}/u.test(v);
 }
 const WORD_START = /(?<![\p{L}\p{N}])(?=\S)|(?<=[\p{L}\p{N}])(?=[^\p{L}\p{N}\s])/gu, ALNUM = /[\p{L}\p{N}]/u;
@@ -197,7 +198,7 @@ class Again {
     if (this.words.size) for (const m of text.matchAll(/(?<![\p{L}\p{N}_@.\/\-])\p{Lu}[\p{L}\p{M}'’\-]{3,30}(?![\p{L}\p{N}_@]|\.\p{L}|['’]\p{L})/gu)) if (this.words.has(folded(m[0].replace(/['’]s$/, "")))) yield { type: "PER", start: m.index, end: m.index + m[0].length, value: m[0] };
     for (const { index: i } of text.matchAll(WORD_START)) for (const n of this.sizes.get(text.slice(i, i + 6)) ?? []) {
       const value = text.slice(i, i + n), type = value.length === n ? this.values.get(value) : null;
-      if (type && !(ALNUM.test(value.at(-1)) && ALNUM.test(text[i + n] ?? " "))) yield { type, start: i, end: i + n, value };
+      if (type && !(ALNUM.test(value.at(-1)) && ALNUM.test(text[i + n] ?? " ")) && !(type === "AMOUNT" && /\p{Nd}[ .,'\u00a0\u202f]$/u.test(text.slice(Math.max(0, i - 2), i)))) yield { type, start: i, end: i + n, value };
     }
   }
 }
@@ -249,6 +250,11 @@ function findings(text, terms = []) {
 }
 /** Places in the unfolded text, as places in the text itself. */
 const back = (text, other, list) => list.map((e) => { const start = other.starts[e.start], end = other.ends[e.end - 1]; return { ...e, start, end, value: text.slice(start, end), read: other.text.slice(e.start, e.end) }; });
+/** What people earn, for those who hide it too. */
+function earned(text) {
+  const other = unfold(text), list = DM.salaries(other?.text ?? text);
+  return (other ? back(text, other, list) : list).map((e) => ({ ...e, sure: true }));
+}
 /** The cells of a table under a title such as "password". found: what findings() saw in the same text. delimiters: what stands between two cells, when that is known. */
 function inTables(text, found, delimiters = undefined) {
   const cells = (text, found) => DM.tableSpans(text, found.map((e) => [e.type, e.start, e.end]), true, delimiters).map(([type, start, end]) => ({ type, start, end, value: text.slice(start, end), sure: true }));
@@ -256,5 +262,5 @@ function inTables(text, found, delimiters = undefined) {
   return other ? out.concat(back(text, other, cells(other.text, []))) : out;
 }
 
-DM.reading = { findings, unlabelled, inTables, inLinks, Again, unfold, linksIn };
+DM.reading = { findings, earned, unlabelled, inTables, inLinks, Again, unfold, linksIn };
 })();

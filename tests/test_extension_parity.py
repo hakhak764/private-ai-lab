@@ -17,7 +17,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from demo.playground.examples import SCENARIOS  # noqa: E402
-from gateway.pii import detect  # noqa: E402
+from gateway.pii import detect, salaries  # noqa: E402
 
 NODE = shutil.which("node")
 pytestmark = pytest.mark.skipif(NODE is None, reason="node is not installed")
@@ -67,17 +67,17 @@ def fuzz(texts: list[str], n: int, seed: int = 20261223) -> list[str]:
     return out
 
 
-def js(texts: list[str]) -> list:
-    r = subprocess.run([NODE, str(ROOT / "extension-tools" / "detect_stdin.mjs")], input=json.dumps(texts).encode(),
+def js(texts: list[str], what: str = "detect") -> list:
+    r = subprocess.run([NODE, str(ROOT / "extension-tools" / "detect_stdin.mjs"), what], input=json.dumps(texts).encode(),
                        capture_output=True, timeout=300)
     assert r.returncode == 0, r.stderr.decode()[-2000:]
     return json.loads(r.stdout)
 
 
-def compare(texts: list[str]) -> list[str]:
+def compare(texts: list[str], find=detect) -> list[str]:
     diffs = []
-    for t, got in zip(texts, js(texts), strict=True):
-        want = [[e.type, e.start, e.end] for e in detect(t, tables=False)]
+    for t, got in zip(texts, js(texts, find.__name__), strict=True):
+        want = [[e.type, e.start, e.end] for e in (find(t) if find is salaries else find(t, tables=False))]
         if want != got:
             diffs.append(f"{t[:200]!r}\n   python {want}\n   js     {got}")
     return diffs
@@ -139,4 +139,12 @@ def test_same_result_on_every_benchmark_line_example_and_test_string():
 def test_same_result_on_fuzzed_text():
     texts = fuzz(corpus(), 6000)
     diffs = compare(texts)
+    assert not diffs, f"{len(diffs)} of {len(texts)} differ:\n" + "\n".join(diffs[:10])
+
+
+def test_the_same_salaries_are_found():
+    texts = corpus()
+    texts += fuzz([t for t in texts if salaries(t)], 3000)
+    assert sum(bool(salaries(t)) for t in texts) > 1500
+    diffs = compare(texts, salaries)
     assert not diffs, f"{len(diffs)} of {len(texts)} differ:\n" + "\n".join(diffs[:10])

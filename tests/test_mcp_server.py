@@ -1039,6 +1039,57 @@ def test_a_switched_on_layer_that_cannot_run_is_an_error(folder, monkeypatch):
     assert is_error and "TAGGER_MODEL" in raw
 
 
+def test_salaries_are_hidden_when_asked(monkeypatch):
+    text = "Salaire net de Mme Ines Mabrouk : 1 450,750 DT"
+    monkeypatch.delenv("HIDE_SALARIES", raising=False)
+    assert "1 450,750" in one("mask_text", text=text)[1]
+    monkeypatch.setenv("HIDE_SALARIES", "1")
+    assert "1 450,750" not in one("mask_text", text=text)[1]
+    for profile in ("full", "dev"):
+        out = one("mask_text", config={"profile": profile}, text="Nom\tBrut\tCNSS\tNet\nSana\t1450.500\t140.408\t1190.250")[1]
+        assert not [v for v in ("1450", "140.408", "1190") if v in out], out
+
+
+def test_an_amount_beside_a_known_number_uncovers_nothing(monkeypatch):
+    text = "Facture\nTuiles : 1 200,000\nReste 11 450,750\n\nBonjour,\nVoici le devis.\nMerci.\n\nRIB : 08 006 0123456789012 34\n\nVirements de salaire novembre :\nRim Bouzid 08 006 0123456789012 34 535,000 DT\nSalaire : 1 200,000, prime 450,750"
+    hidden = []
+    for value in ("0", "1"):
+        monkeypatch.setenv("HIDE_SALARIES", value)
+        spans = anyio.run(detector.find, [text], "dev")[0].spans
+        assert all(a[2] <= b[1] for a, b in zip(spans, spans[1:]))
+        hidden.append({i for _, s, e in spans for i in range(s, e)})
+    assert hidden[0] < hidden[1]
+    left = "".join(c for i, c in enumerate(text) if i not in hidden[1])
+    assert "0123456789012" not in left and "535,000" not in left
+    assert "Tuiles : 1 200,000" in left and "Reste 11 450,750" in left   # a round amount can be a price, and 450,750 is no part of 11 450,750
+
+
+def test_a_cin_below_a_heading_about_pay_stays_a_cin(monkeypatch):
+    """The session looks for a CIN in later texts, not for a round amount."""
+    monkeypatch.setenv("HIDE_SALARIES", "1")
+    for profile in ("full", "dev"):
+        found, = anyio.run(detector.find, ["État de paie\nNom;CIN\nAli Ben Salah;7654321"], profile)
+        assert "NATID" in {kind for kind, _, _ in found.spans}, found.spans
+
+
+def test_a_number_beside_a_wage_keeps_its_kind(monkeypatch):
+    """"123 456 780<tab>1655.37": the amount found there is longer than the number of the person, and does not name it."""
+    text = "Salaires novembre 2026\nLynda Hamdi\t123 456 780\t1655.37"
+    kinds = []
+    for value in ("0", "1"):
+        monkeypatch.setenv("HIDE_SALARIES", value)
+        spans = anyio.run(detector.find, [text], "full")[0].spans
+        kinds.append({kind for kind, _, _ in spans} - {"AMOUNT"})
+    assert kinds[0] <= kinds[1]
+
+
+def test_the_title_of_a_long_table_reaches_its_last_row(monkeypatch):
+    monkeypatch.setenv("HIDE_SALARIES", "1")
+    rows = [f"{1001 + i};Nom{i} Prenom;{1450 + i % 7}.5;{1287 + i % 7}" for i in range(1600)]
+    spans = anyio.run(detector.find, ["Matricule;Nom;Salaire brut;Net\n" + "\n".join(rows)], "dev")[0].spans
+    assert sum(kind == "AMOUNT" for kind, _, _ in spans) == 3200
+
+
 def test_the_detector_process_gets_no_keys_from_the_environment(monkeypatch, tmp_path):
     monkeypatch.setenv("OPENAI_API_KEY", KEY)
     spy = tmp_path / "spy.py"

@@ -13,7 +13,7 @@ import anyio
 WORKER = Path(__file__).resolve().with_name("worker.py")
 TIMEOUT_SECONDS = 45   # below the 60 seconds many MCP clients wait for an answer
 # What the detector process needs to start. The rest of the environment (API keys included) stays out.
-_PASSED_ON = ("SYSTEMROOT", "LD_LIBRARY_PATH", "TAGGER_MODEL")
+_PASSED_ON = ("SYSTEMROOT", "LD_LIBRARY_PATH", "TAGGER_MODEL", "HIDE_SALARIES")
 
 
 class NotChecked(Exception):

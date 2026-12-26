@@ -21,7 +21,7 @@ sys.path[:0] = [str(HERE / "_core" if (HERE / "_core").is_dir() else HERE.parent
 
 from gateway.injection import injection_suspected  # noqa: E402
 from gateway.names import AR_TITLES, LAT_TITLES  # noqa: E402
-from gateway.pii import Entity, detect  # noqa: E402
+from gateway.pii import Entity, detect, hide_salaries, salaries  # noqa: E402
 from gateway.rules.escapes import ESCAPE, unescape  # noqa: E402
 from gateway.rules.tables import table_spans  # noqa: E402
 from gateway.secrets import load_terms  # noqa: E402
@@ -115,7 +115,7 @@ def find(text: str, profile: str, terms: list[str]) -> list[Span]:
         escapes = list(ESCAPE.finditer(part))
         begins = [m.start() for m in escapes]
         for reading, starts, ends in [(part, None, None)] + ([unescape(part)] if escapes else []):
-            for found in detect(reading, terms=terms, tables=False):
+            for found in detect(reading, terms=terms, tables=False, amounts=False):
                 if found.type == "UNVERIFIED":
                     raise Incomplete
                 for e in _by_line(found):
@@ -130,15 +130,28 @@ def find(text: str, profile: str, terms: list[str]) -> list[Span]:
                         if t - s < OVERLAP and ((s == 0 and splits_a_word(a)) or (t == len(part) and splits_a_word(b))):
                             continue
                         spans.append((e.type, a + s, a + t))
+    return spans + (_amounts(text) if hide_salaries() else [])
+
+
+def _amounts(text: str) -> list[Span]:
+    """What people earn, read in the whole text: the title of the column can stand a thousand rows above."""
+    spans, escapes = [], list(ESCAPE.finditer(text))
+    begins = [m.start() for m in escapes]
+    for reading, starts, ends in [(text, None, None)] + ([unescape(text)] if escapes else []):
+        for e in salaries(reading):
+            whole = (starts[e.start], ends[e.end - 1]) if starts else _whole_escapes(escapes, begins, e.start, e.end)
+            if whole is not None:
+                spans.append(("AMOUNT", *whole))
     return spans
 
 
 def merge(spans: list[Span]) -> list[Span]:
-    """Join overlapping spans. The longest one names the type."""
+    """Join overlapping spans. The longest one names the type, and an amount only where nothing else does: the session forgets round amounts,
+    not a CIN that the title of its column and a heading about pay both hide."""
     out: list[list] = []
-    for kind, s, e in sorted(spans, key=lambda x: (x[1], -x[2])):
+    for kind, s, e in sorted(spans, key=lambda x: (x[1], -x[2], x[0] == "AMOUNT")):
         if out and s < out[-1][2]:
-            if e - s > out[-1][3]:
+            if kind != "AMOUNT" and (out[-1][0] == "AMOUNT" or e - s > out[-1][3]):
                 out[-1][0], out[-1][3] = kind, e - s
             out[-1][2] = max(out[-1][2], e)
         else:
@@ -165,12 +178,14 @@ def spread(text: str, spans: list[Span], known: list[tuple[str, str]]) -> list[S
         more += [(k, starts[s], ends[e - 1]) for k, s, e in occurrences(plain, on_one_line)]
     # A repeat may contain what was found here, but not cut into it: a hostile file could plant "last digits; next column"
     # as a value, and the way it then changed this file's masking would tell whether the guess was right.
-    begins = [s for _, s, _ in own]
+    # An amount is no such edge: "08 006 0123456789012 34<tab>535,000" is an account number and a wage, and both go.
+    hard = merge([x for x in spans if x[0] != "AMOUNT"])
+    begins = [s for _, s, _ in hard]
 
     def fits(s: int, e: int) -> bool:
         i = max(0, bisect.bisect_right(begins, s) - 1)
-        while i < len(own) and own[i][1] < e:
-            if own[i][2] > s and not (s <= own[i][1] and own[i][2] <= e):
+        while i < len(hard) and hard[i][1] < e:
+            if hard[i][2] > s and not (s <= hard[i][1] and hard[i][2] <= e):
                 return False
             i += 1
         return True

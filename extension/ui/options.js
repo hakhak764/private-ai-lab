@@ -18,7 +18,7 @@ function draw() {
     return make("label", { className: "line" }, make("span", { textContent: label }, ...(note ? [make("small", { textContent: note })] : [])), box);
   };
   $("categories").replaceChildren(...DM.placeholder.CATEGORIES.filter((c) => c !== "word").map((c) =>
-    line(t(`cat.${c}`), s.categories[c] ?? DM.plan.DEFAULTS[c], (on) => { s.categories[c] = on; }, c === "place" ? t("opt.place") : "")));
+    line(t(`cat.${c}`), s.categories[c] ?? DM.plan.DEFAULTS[c], (on) => { s.categories[c] = on; }, c === "place" || c === "salary" ? t(`opt.${c}`) : "")));
   $("sites").replaceChildren(...DM.sites.SITES.map((x) => line(x.name, s.off[x.hosts[0]] !== true, (on) => { if (on) delete s.off[x.hosts[0]]; else s.off[x.hosts[0]] = true; })));
 }
 DM.settings.onChange((now) => {   // changed elsewhere, by the panel's switch: don't write an old copy back

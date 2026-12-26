@@ -209,7 +209,7 @@ checked against an anchor kept off the server.
 | Bank and card | IBAN for 88 registry countries (mod-97), Tunisian RIB, card numbers (Luhn) |
 | National IDs | Emirates ID, Saudi ID, Egyptian ID, Tunisian CIN, French NIR, US SSN, UK NINO, Spanish DNI and NIE, Italian codice fiscale, Aadhaar, Brazilian CPF and CNPJ, Moroccan CIN/CNIE after its label; Qatari QID, Kuwaiti civil ID, Bahraini CPR, Libyan and Jordanian national numbers after their label |
 | Other identifiers | passports and dates of birth (after a label), Tunisian tax ID and car plates, emails, encoded blobs (base64, hex) |
-| Company and payroll | tax, VAT, company register, social security, employee and bank account numbers, after a French, Arabic or English label ([`docs/28`](docs/28-office-numbers.md)) |
+| Company and payroll | tax, VAT, company register, social security, employee and bank account numbers, after a French, Arabic or English label ([`docs/28`](docs/28-office-numbers.md)); salaries and the other amounts of a payslip when you ask for it ([`docs/29`](docs/29-salaries.md)) |
 | Names and places | Arabic, dialect, Arabizi, French, English: rules and lists, plus an optional learned tagger ([`docs/18`](docs/18-learned-tagger.md)) and an optional local-model layer |
 | Secrets | API keys, tokens, passwords, private keys, and each client's own confidential terms |
 
@@ -224,6 +224,7 @@ Environment variables, all optional. The common ones:
 | `TAGGER_MODEL` | path to the learned name and place tagger (weights not in git; training takes about 45 seconds) |
 | `PII_LLM`, `REQUIRE_PII_LLM` | use the local model as a second detection layer, and fail closed if it is down |
 | `TERMS_DIR` | each client's own confidential terms to mask |
+| `HIDE_SALARIES` | `1` hides the amounts people earn too; off by default, because an AI can't add up what it doesn't see ([`docs/29`](docs/29-salaries.md)) |
 | `FRONTIER_DAILY_TOKENS`, `RATE_LIMIT_PER_MIN` | per-client quota and rate limit |
 | `KEYS_FILE`, `AUDIT_FILE`, `AUDIT_HMAC_KEY` | where client key hashes and the audit log live |
 

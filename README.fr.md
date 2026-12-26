@@ -197,7 +197,7 @@ configuration : [version anglaise](README.md#how-it-works).
 | Téléphones | Golfe, Égypte, Levant, Maghreb (Libye comprise), UE, Royaume-Uni, États-Unis, Brésil ; chiffres de toute écriture, espacés ou écrits en lettres |
 | Banque et carte | IBAN de 88 pays (mod-97), RIB tunisien, numéros de carte (Luhn) |
 | Identifiants nationaux | Emirates ID, identité saoudienne, égyptienne, CIN tunisienne, CIN/CNIE marocaine (après son libellé), NIR français, SSN, NINO, DNI et NIE, codice fiscale, Aadhaar, CPF et CNPJ ; QID qatari, ID civil koweïtien, CPR bahreïni, numéros nationaux libyen et jordanien après leur libellé |
-| Entreprise et paie | numéros fiscaux, TVA, registre du commerce, sécurité sociale, matricules et comptes bancaires, après un libellé en français, arabe ou anglais ([`docs/28`](docs/28-office-numbers.md)) |
+| Entreprise et paie | numéros fiscaux, TVA, registre du commerce, sécurité sociale, matricules et comptes bancaires, après un libellé en français, arabe ou anglais ([`docs/28`](docs/28-office-numbers.md)) ; les salaires et autres montants de paie si vous le demandez ([`docs/29`](docs/29-salaries.md)) |
 | Autres identifiants | passeports et dates de naissance (après un libellé), matricule fiscal et plaques tunisiennes, e-mails, blocs encodés (base64, hex) |
 | Noms et lieux | arabe, dialecte, arabizi, français, anglais : règles et listes, plus un tagger appris optionnel ([`docs/18`](docs/18-learned-tagger.md)) et une couche de modèle local optionnelle |
 | Secrets | clés d'API, jetons, mots de passe, clés privées, et les termes confidentiels propres à chaque client |

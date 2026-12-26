@@ -137,6 +137,7 @@ Run it on code you know is clean: `python bench/run_agent_bench.py path/to/src`.
 | variable | default | effect |
 |---|---|---|
 | `DATAMUZZLE_PROFILE` | `dev` | `full` also masks places and every bare number shape (noisier on code) |
+| `HIDE_SALARIES` | off | `1` also masks what people earn ([docs/29](29-salaries.md)) |
 | `DATAMUZZLE_PROMPT` | `block` | `off`: Claude Code prompts are not checked |
 | `DATAMUZZLE_RESTORE_SHELL` | off | `1`: placeholders in shell commands get their real value |
 | `DATAMUZZLE_FAIL_OPEN` | off | OpenCode: `1` sends a request unchecked if the check cannot run |

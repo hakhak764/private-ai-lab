@@ -44,10 +44,10 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 OUT = ROOT / "extension" / "detector" / "detector.js"
 
-# What the extension calls: the detector, and the coding-agent plugin's test for "this secret is only source code".
-ENTRIES = {"detect": ("gateway.pii", "detect"), "codeLikeSecret": ("integrations.agent_core", "_code_like_secret")}
+# What the extension calls: the detector, the amounts of a payslip, and the coding-agent plugin's test for "this secret is only source code".
+ENTRIES = {"detect": ("gateway.pii", "detect"), "salaries": ("gateway.pii", "salaries"), "codeLikeSecret": ("integrations.agent_core", "_code_like_secret")}
 # Values known at build time: branches that depend on them are dropped.
-ASSUME = {"use_llm": False, "use_presidio": False, "os.environ.get('TAGGER_MODEL')": False,
+ASSUME = {"use_llm": False, "use_presidio": False, "os.environ.get('TAGGER_MODEL')": False, "hide_salaries()": False,
           "tables": False}   # the extension reads tables with its own port, see TABLES
 # Python functions replaced by a hand-written one in runtime.js.
 HAND_PORTED = {
@@ -370,7 +370,7 @@ class Compiler:
         elif isinstance(obj, type):
             if name != "Entity":
                 raise Unsupported(f"class {name}")
-            return "py.Entity"
+            js = self.done[key] = "py.Entity"
         else:
             text = f"const {js} = {self.value(obj)};"
             self.consts.append(text)
@@ -1015,7 +1015,7 @@ def build() -> str:
     c = Compiler()
     entries = {}
     for js, py in ENTRIES.items():
-        c.short = js == "detect"   # the other one reads the text as it is, not what normalize() made of it
+        c.short = js != "codeLikeSecret"   # the other one reads the text as it is, not what normalize() made of it
         entries[js] = c.ref(*py)
     digest = hashlib.sha256(b"".join(p.read_bytes() for p in sources(c)) + Path(__file__).read_bytes()).hexdigest()[:16]
     parts = [HEADER.format(hash=digest)]

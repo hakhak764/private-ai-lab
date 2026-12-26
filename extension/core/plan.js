@@ -5,8 +5,8 @@
 const DM = globalThis.DataMuzzle ??= {};
 const { KIND, findTags } = DM.placeholder;
 
-const DEFAULTS = Object.freeze({   // a bare city or country name is left alone: "restaurants in Tunis" must stay a useful question
-  name: true, phone: true, email: true, id: true, bank: true, secret: true, birth: true, address: true, place: false, number: true, word: true,
+const DEFAULTS = Object.freeze({   // left alone: a bare city or country name, "restaurants in Tunis" must stay a useful question, and salaries, which an AI can't add up when it doesn't see them
+  name: true, phone: true, email: true, id: true, bank: true, secret: true, birth: true, address: true, place: false, salary: false, number: true, word: true,
 });
 const STREET = /\d|(?:rue|avenue|av\.|boulevard|bd|street|st\.|road|villa|apt|apartment|building|tower|r[ée]sidence|cit[ée]|bloc|quartier|lotissement|immeuble|impasse|nahj)(?![a-z])|حي |شارع|نهج|عمارة|برج|طريق|فيلا|ڤيلا/i;
 // "Mr" stays: it says nothing about who the person is, the answer reads better with it, and "Mr Karim Haddad" and "Karim Haddad"
@@ -55,14 +55,15 @@ function around(tags, e) {
     if (from >= e.end) return out;
   }
 }
-/** In order, and joined where they overlap; the longest names the type, and the title of a column before a guess. parts: what was joined. */
+/** In order, and joined where they overlap; the longest names the type, and the title of a column before a guess. parts: what was joined. paid: it can be an amount of pay too. */
 function join(list, text) {
   const out = [];
-  for (const e of [...list].sort((a, b) => a.start - b.start || b.end - a.end || !!b.sure - !!a.sure)) {
+  for (const e of [...list].sort((a, b) => a.start - b.start || b.end - a.end || (a.type === "AMOUNT") - (b.type === "AMOUNT") || !!b.sure - !!a.sure)) {
     const last = out.at(-1);
     if (!last || e.start >= last.end) { out.push({ ...e, size: e.end - e.start }); continue; }
     if (e.value !== last.value) (last.parts ??= [{ type: last.type, value: last.value }]).push({ type: e.type, value: e.value });
-    if (e.end - e.start > last.size) { last.type = e.type; last.size = e.end - e.start; }
+    if (e.type === "AMOUNT" || last.type === "AMOUNT") last.paid = true;
+    if (e.type !== "AMOUNT" && (last.type === "AMOUNT" || e.end - e.start > last.size)) { last.type = e.type; last.size = e.end - e.start; }
     if (e.end > last.end) { last.end = e.end; last.value = text.slice(last.start, last.end); }
   }
   return out;
@@ -76,10 +77,11 @@ function join(list, text) {
 function pieces(text, { settings = {}, tags = [], allowed = new Set(), known = null, tables = true, ready = null } = {}) {
   const shown = [...allowed], again = new DM.reading.Again(), plain = without(text, tags, "\u25a1");
   const own = (list) => (tags.length ? list.map((e) => ({ ...e, value: text.slice(e.start, e.end) })) : list);
-  const keep = (list) => list.filter((e) => wanted(plain, e, settings)).map(untitled).flatMap((e) => around(tags, e)).filter((e) => !shown.some((v) => v.includes(e.value)));
+  const keep = (list) => list.filter((e) => wanted(plain, e, settings)).map(untitled).flatMap((e) => around(tags, e)).filter((e) => !shown.some((v) => (e.type === "AMOUNT" ? v === e.value : v.includes(e.value))));
   const found = ready ?? own(DM.reading.findings(plain, settings.terms));
   const out = ready ? [...ready] : keep(found);
   const add = (list) => { for (const e of keep(list)) out.push(e); };   // not push(...list): a big file has more findings than a call takes arguments
+  if ((settings.categories?.salary ?? DEFAULTS.salary) && typeof tables !== "function") add(own(DM.reading.earned(plain)));   // the cells of a document are read by core/document.js
   if (tables) add(typeof tables === "function" ? tables(text, found) : own(DM.reading.inTables(without(text, tags, "7"), found)));   // the title says what it is: no second thoughts about code
   for (const e of out) again.add(e.type, e.value);
   for (const index of [again, known]) if (index) add([...index.in(text)].map((e) => ({ ...e, sure: true })));
@@ -213,12 +215,12 @@ function apply(box, edits) {
  * What needs the whole text comes last: the titles of a table's columns, and values that come back further on.
  */
 async function scanLong(text, vault, allowed, settings, pause = async () => {}, slice = 12000, margin = 600, meter = null, tables = true) {
-  const compared = !meter || meter.words(text);
+  const compared = !meter || meter.words(text);   // the slices find no salaries: like a table, they need the whole text
   let items = [];
   const tags = findTags(text);   // those of another page load too
   for (let at = 0; at < text.length; ) {
     const from = Math.max(0, at - margin), to = Math.min(text.length, at + slice + margin);
-    const found = plan(text.slice(from, to), vault, allowed, { ...settings, tables: false, repeats: compared && settings.repeats !== false }, false).items.map((i) => ({ ...i, start: i.start + from, end: i.end + from }));
+    const found = plan(text.slice(from, to), vault, allowed, { ...settings, categories: { ...settings.categories, salary: false }, tables: false, repeats: compared && settings.repeats !== false }, false).items.map((i) => ({ ...i, start: i.start + from, end: i.end + from }));
     let cut = Math.min(text.length, at + slice);
     for (let across; cut < text.length && (across = found.find((i) => i.start < cut && cut < i.end) ?? tags[firstAfter(tags, cut)]) && across.start < cut; ) {
       if (across.start <= at) { cut = across.end; break; }

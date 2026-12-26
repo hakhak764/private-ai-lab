@@ -127,12 +127,14 @@ const STRINGS = {
   "cat.id": ["ID number", "Pièce d'identité", "رقم هوية"], "cat.bank": ["Bank or card", "Banque ou carte", "بنك أو بطاقة"],
   "cat.secret": ["Password or key", "Mot de passe ou clé", "كلمة سرّ أو مفتاح"], "cat.birth": ["Date of birth", "Date de naissance", "تاريخ ميلاد"],
   "cat.address": ["Address", "Adresse", "عنوان"], "cat.place": ["City or country", "Ville ou pays", "مدينة أو بلد"],
+  "cat.salary": ["Salary amount", "Montant de paie", "مبلغ الراتب"],
   "cat.number": ["Long number", "Long numéro", "رقم طويل"], "cat.word": ["Your word", "Votre mot", "كلمتك الخاصّة"],
 
   // settings
   "opt.title": ["DataMuzzle settings", "Réglages de DataMuzzle", "إعدادات DataMuzzle"],
   "opt.what": ["What to hide", "Ce qu'il faut masquer", "ما الذي يُخفى"],
   "opt.place": ["Off by default: \"restaurants in Tunis\" stays a useful question.", "Désactivé par défaut : « restaurants à Tunis » reste une question utile.", "متوقّف افتراضيًا كي يبقى سؤال مثل «مطاعم في تونس» مفيدًا."],
+  "opt.salary": ["Off by default: the AI can't check or add up amounts it doesn't see.", "Désactivé par défaut : l'IA ne peut ni vérifier ni additionner des montants qu'elle ne voit pas.", "متوقّف افتراضيًا: لا يستطيع الذكاء الاصطناعي أن يراجع أو يجمع مبالغ لا يراها."],
   "opt.words": ["Always hide these words", "Toujours masquer ces mots", "إخفاء هذه الكلمات دائمًا"],
   "opt.wordsHelp": ["One per line: a client, a project, a street. Saved in this browser only, on this device, not encrypted.", "Un par ligne : un client, un projet, une rue. Enregistrés dans ce navigateur, sur cet appareil, sans chiffrement.", "كلمة في كلّ سطر: عميل أو مشروع أو شارع. تُحفظ في هذا المتصفّح على هذا الجهاز فقط، من دون تشفير."],
   "opt.send": ["When you press Send", "Quand vous envoyez", "عندما تضغط إرسال"],

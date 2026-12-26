@@ -92,6 +92,8 @@ Known limits:
   source code that mention passwords or tokens, half a percent of the characters were hidden. Click the pill to let a value through.
 - **While you type, the site can read its own box.** Hiding happens on paste and on send. Some sites save drafts or suggest
   endings while you type.
+- **Salaries stay visible** unless you turn that on in the settings, because the AI can't check or add up amounts it doesn't see. With it on,
+  about nine amounts in ten were hidden on three reviewers' new texts ([docs/29](29-salaries.md)).
 - **Cities and countries stay visible** unless you turn that on: "restaurants in Tunis" has to stay a useful question. A small
   town can still be taken for a name. Street addresses are hidden when they have a number and a usual kind of street.
 - **Files** have limits of their own, [below](#files). Upload buttons that use the newer file-picker API can't be watched.

@@ -19,8 +19,9 @@ Values hidden completely in the frozen test part, with the false alarms on harml
 | names in Latin letters: capitals, "Nom : …", given name and family name (`gateway/latin_names.py`) | 49.6% | 62.2% | 49.8% | 58.6% | 79/488 and 12/136 |
 | names in Arabic letters for the 22 countries: given names, "بن", family names, cells and labels (`gateway/arabic_names.py`) | 61.3% | 70.3% | 50.6% | 59.4% | 84/488 and 12/136 |
 | the gateway itself reads pasted tables, with more titles ([docs/30](30-pasted-tables.md)) | 70.3% | 71.0% | 57.5% | 59.4% | 84/488 and 12/136 |
+| salaries, only with the option `HIDE_SALARIES` ([docs/29](29-salaries.md)); nothing changes without it | 71.7% | 72.4% | 89.8% | 89.9% | 84/488 and 34/136 |
 
-"With table reading" is the MCP server, which reads whole files. In the last row the detector column holds the gateway as it runs, tables included.
+"With table reading" is the MCP server, which reads whole files. In the last two rows the detector column holds the gateway as it runs, tables included.
 
 ## The detector alone (gateway)
 

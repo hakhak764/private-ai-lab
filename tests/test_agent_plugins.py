@@ -71,6 +71,44 @@ def test_dev_profile_keeps_real_values(text, expected):
     assert any(expected in v for v in values(text)), values(text)
 
 
+def test_salaries_are_masked_when_asked(monkeypatch):
+    text = "Salaire brut : 2 850 €, CNSS : 1 450,750 DT"
+    monkeypatch.delenv("HIDE_SALARIES", raising=False)
+    assert core.find(text, "dev") == []
+    monkeypatch.setenv("HIDE_SALARIES", "1")
+    assert [e.value for e in core.find(text, "dev")] == ["2 850", "1 450,750"]
+    # a phone or a card for detect(), and nothing for this profile: still what Sana earns
+    table = "Nom\tBrut\tCNSS\tNet\nSana\t1450.500\t140.408\t1190.250\nMehdi\t98452.117\t22450.750\t1190"
+    for prof in ("dev", "full"):
+        shown = list(table)
+        for e in core.find(table, prof):
+            shown[e.start:e.end] = "x" * (e.end - e.start)
+        assert not [c for c in shown if c.isdigit()], "".join(shown)
+
+
+def test_salaries_of_a_table_that_is_json(monkeypatch, state):
+    """A database tool answers with rows, and the pay stands in a number and not in a text."""
+    people = [{"nom": "Karim Haddad", "cin": "08452196", "salaire": 1450.5}, {"nom": "Ines Mabrouk", "cin": "07451236", "salaire": 2100}]
+    monkeypatch.delenv("HIDE_SALARIES", raising=False)
+    with core.open_vault("off") as v:
+        shown, _ = core.mask_value(people, v, "dev")
+    assert [row["salaire"] for row in shown] == [1450.5, 2100] and all(row["cin"].startswith("[DM_NATID_") for row in shown)
+    monkeypatch.setenv("HIDE_SALARIES", "1")
+    with core.open_vault("on") as v:
+        shown, _ = core.mask_value(people, v, "dev")
+        assert [row["salaire"] for row in shown] == ["[DM_AMOUNT_1]", "[DM_AMOUNT_2]"] and all(row["cin"].startswith("[DM_NATID_") for row in shown)
+        assert v.restore("[DM_AMOUNT_1] + [DM_AMOUNT_2]")[0] == "1450.5 + 2100"
+
+
+def test_a_known_number_beside_a_wage_goes_whole(monkeypatch, state):
+    """The account is known from an earlier message; the wage right behind it is no reason to leave it."""
+    monkeypatch.setenv("HIDE_SALARIES", "1")
+    with core.open_vault("s2") as v:
+        v.mask("RIB : 08 006 0123456789012 34", "dev")
+        out, _ = v.mask("Virements de salaire novembre :\nRim Bouzid 08 006 0123456789012 34 535,000 DT", "dev")
+    assert "0123456789012" not in out and "535,000" not in out, out
+
+
 def test_full_profile_also_masks_places():
     t = "Livraison au 12 rue de Marseille, Tunis"
     assert not any(e.type == "LOC" for e in core.find(t, "dev"))
